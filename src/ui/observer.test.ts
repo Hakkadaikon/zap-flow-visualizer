@@ -70,11 +70,43 @@ describe('initObserver', () => {
     scroll.mockRestore();
   });
 
-  it.each(STEPS.map((_, i) => i))('places the panel right under the current row (index %i)', (index) => {
+  const chooseLayout = (value: 'right' | 'below') => {
+    const radio = $<HTMLInputElement>(root, `input[name="layout"][value="${value}"]`);
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  it('shows the panel to the right of the diagram by default', () => {
     initObserver(root, player, STEPS, SUMMARY);
+    player.next();
+    const workspace = $(root, '.workspace');
+    expect(workspace.dataset.layout).toBe('right');
+    expect($(root, '#panel').parentElement).toBe(workspace);
+    expect($<HTMLInputElement>(root, 'input[name="layout"][value="right"]').checked).toBe(true);
+  });
+
+  it.each(STEPS.map((_, i) => i))('places the panel under the current row in the below layout (index %i)', (index) => {
+    initObserver(root, player, STEPS, SUMMARY);
+    chooseLayout('below');
     player.goTo(index);
-    const current = $(root, '#diagram .seq__row.is-current');
-    expect(current.lastElementChild).toBe($(root, '#panel'));
+    expect($(root, '.workspace').dataset.layout).toBe('below');
+    expect($(root, '#diagram .seq__row.is-current').lastElementChild).toBe($(root, '#panel'));
+  });
+
+  it('moves the panel immediately when the layout changes, and back', () => {
+    initObserver(root, player, STEPS, SUMMARY);
+    chooseLayout('below');
+    expect($(root, '#panel').closest('.seq__row')).not.toBeNull();
+    chooseLayout('right');
+    expect($(root, '#panel').parentElement).toBe($(root, '.workspace'));
+  });
+
+  it('resets the panel scroll position on each render', () => {
+    initObserver(root, player, STEPS, SUMMARY);
+    const panel = $(root, '#panel');
+    panel.scrollTop = 50;
+    player.next();
+    expect(panel.scrollTop).toBe(0);
   });
 
   it('does not scroll when the page is opened directly at the last step', () => {

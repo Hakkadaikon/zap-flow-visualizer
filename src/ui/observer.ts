@@ -19,14 +19,17 @@ export function initObserver(
   const summaryEl = requireElement(root, '#summary');
   const prev = requireElement<HTMLButtonElement>(root, '#prev-btn');
   const next = requireElement<HTMLButtonElement>(root, '#next-btn');
+  const workspace = requireElement(root, '.workspace');
   const mentions = firstMentions(steps);
 
   const render = (index: number, playerStatus: PlayerStatus) => {
     const step = steps[index];
     renderSequenceDiagram(diagram, steps, index);
     renderStepPanel(panel, step, index, mentions);
-    // The explanation sits directly under the arrow it describes.
-    requireElement(diagram, '.seq__row.is-current').append(panel);
+    // 'below' puts the explanation directly under the arrow it describes; 'right' keeps it in its own column.
+    if (workspace.dataset.layout === 'below') requireElement(diagram, '.seq__row.is-current').append(panel);
+    else workspace.append(panel);
+    panel.scrollTop = 0; // the sticky right-hand panel scrolls on its own and would keep the old step's offset
     renderProgressDots(dots, steps, index);
     status.textContent = `${stepLabel(index)} / ${stepLabel(steps.length - 1)}: ${step.title}`;
 
@@ -38,6 +41,11 @@ export function initObserver(
     if (atEnd) renderSummaryView(summaryEl, summary);
     else summaryEl.replaceChildren();
   };
+
+  requireElement(root, '.layout-toggle').addEventListener('change', (event) => {
+    workspace.dataset.layout = (event.target as HTMLInputElement).value;
+    render(player.currentIndex, player.status);
+  });
 
   render(player.currentIndex, player.status);
   return player.subscribe((index, playerStatus) => {

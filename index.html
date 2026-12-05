@@ -35,7 +35,7 @@
         </p>
       </header>
 
-      <div class="workspace">
+      <div class="workspace" data-layout="right">
         <section class="stage" aria-label="シーケンス図">
           <p id="status" class="status" aria-live="polite"></p>
           <ul class="legend" aria-label="矢印の色の意味">
@@ -44,6 +44,11 @@
             <li data-channel="lightning">Lightning で送金</li>
             <li data-channel="local">内部の処理</li>
           </ul>
+          <fieldset class="layout-toggle">
+            <legend>説明の位置</legend>
+            <label><input type="radio" name="layout" value="right" checked /> 右</label>
+            <label><input type="radio" name="layout" value="below" /> 矢印の下</label>
+          </fieldset>
           <nav class="controls" aria-label="手順の移動">
             <button id="prev-btn" type="button">← 前へ</button>
             <div id="dots" class="progress-dots" role="group" aria-label="手順を選ぶ"></div>

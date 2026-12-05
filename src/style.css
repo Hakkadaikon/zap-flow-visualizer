@@ -921,7 +921,52 @@ kbd {
   }
 }
 
-/* The step panel is moved into the current diagram row, spanning every lane. */
+/* Right layout: two columns on wide screens; the panel stays in view while the diagram grows. */
+@media (min-width: 960px) {
+  .workspace[data-layout='right'] {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .workspace[data-layout='right'] > .panel {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.layout-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+
+.layout-toggle legend {
+  float: left;
+  padding: 0;
+  margin-right: 0.5rem;
+  color: var(--muted);
+}
+
+.layout-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.layout-toggle input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+/* Below layout: the step panel is moved into the current diagram row, spanning every lane. */
 .seq__row > .panel {
   grid-column: 1 / -1;
   margin: 0.75rem 0 0.5rem;
