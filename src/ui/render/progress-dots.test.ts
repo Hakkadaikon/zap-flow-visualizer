@@ -24,6 +24,11 @@ describe('renderProgressDots', () => {
     expect(current[0]).toBe(container.querySelectorAll('button.dot')[2]);
   });
 
+  it('exposes the step count to CSS so a wrapped row can split evenly', () => {
+    renderProgressDots(container, steps, 0);
+    expect(container.style.getPropertyValue('--count')).toBe('3');
+  });
+
   it('marks steps already visited', () => {
     renderProgressDots(container, steps, 2);
     expect(container.querySelectorAll('.dot.is-visited')).toHaveLength(2);

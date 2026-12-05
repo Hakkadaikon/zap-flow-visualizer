@@ -24,6 +24,8 @@ Nostr の Zap（NIP-57 Lightning Zaps）で何が起きているかを、動く�
 
 「次へ」「前へ」のボタンと ←/→ キーで1手順ずつ進め、進捗のドットで任意の手順へ移れます。
 
+見た目は [unslop](https://github.com/heydamir/unslop)（Damir Sokolovsky, CC BY 4.0）の手順で整えています。アイコンは [Lucide](https://lucide.dev)、フォントは Noto Sans JP と JetBrains Mono です。
+
 ## 構成
 
 ```

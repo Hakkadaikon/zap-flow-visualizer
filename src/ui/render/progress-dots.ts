@@ -4,6 +4,7 @@ import { el, stepLabel } from '../dom';
 // Buttons are built once and then only updated, so focus and hover survive re-renders.
 export function renderProgressDots(container: HTMLElement, steps: StepDefinition[], currentIndex: number): void {
   if (container.children.length !== steps.length) {
+    container.style.setProperty('--count', String(steps.length));
     container.replaceChildren(
       ...steps.map((step, i) => {
         const dot = el('button', 'dot');
