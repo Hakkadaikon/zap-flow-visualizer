@@ -384,7 +384,7 @@ kbd {
     border-bottom: 1px solid var(--hairline);
   }
   .seq__row {
-    scroll-margin-top: 64px;
+    scroll-margin-top: calc(var(--controls-h, 57px) + var(--seq-head-h, 0px) + 8px);
   }
 }
 
@@ -431,7 +431,7 @@ kbd {
     border-radius: 12px;
   }
   .seq__row {
-    scroll-margin-top: 8px;
+    scroll-margin-top: calc(var(--seq-head-h, 0px) + 8px);
   }
 }
 
@@ -489,6 +489,28 @@ kbd {
 .seq__actor-role {
   font-size: 12px;
   color: var(--text-2);
+}
+
+/*
+ * The lane headers stay in view while the diagram grows: under the sticky controls bar on wide
+ * screens, at the top on phones (their controls are at the bottom). Heights come from
+ * trackStickyHeights. On a short viewport (a landscape phone, or zoomed in) the two bars would
+ * cover most of the screen, so the header scrolls away there.
+ */
+@media (min-height: 480px) {
+  .seq__head {
+    position: sticky;
+    top: var(--controls-h, 0px);
+    z-index: 5;
+    padding-bottom: 8px;
+    background: var(--surface);
+  }
+}
+
+@media (min-height: 480px) and (max-width: 560px) {
+  .seq__head {
+    top: 0;
+  }
 }
 
 /* Lifelines: one hairline at the center of every lane column. */
