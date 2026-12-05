@@ -208,7 +208,7 @@ export const STEPS: StepDefinition[] = [
       'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が受領書を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 から LNURL のエンドポイントに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、依頼書に amount タグがあるなら請求書の金額もそれと一致したとき、「⚡10 sat」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない受領書」であることまでで、本当に支払われたかはサービスを信じるしかない。',
     points: [
       '受領書の pubkey = 受取人の LNURL サーバーの nostrPubkey (MUST)',
-      'amount タグがあれば、invoice の金額と一致するか (MUST)',
+      'amount タグがあれば、請求書 (bolt11) の金額と一致するか (MUST)',
       '依頼書の lnurl タグがあれば、受取人の LNURL と同じ (SHOULD)',
       'SHA256(description) = bolt11 の description_hash (SHOULD)',
     ],
@@ -243,7 +243,7 @@ export const SUMMARY: SummaryData = {
       meaning: '受取人のウォレットサービスではない誰かが作った、偽の受領書。',
     },
     {
-      check: 'amount タグがあれば: bolt11 の金額 ≠ 依頼書の amount タグ',
+      check: 'amount タグがあれば: 請求書 (bolt11) の金額 ≠ 依頼書の amount タグ',
       basis: 'NIP-57 必須 (MUST)',
       meaning: 'ウォレットサービスが、依頼と違う金額の請求書を出している (不具合か不正)。',
     },

@@ -98,7 +98,7 @@ describe('STEPS', () => {
 
   it('explains where the viewer gets nostrPubkey and that the amount check is conditional', () => {
     expect(STEPS[9].plainSummary).toMatch(/lud16[\s\S]*nostrPubkey/);
-    expect(STEPS[9].points).toContain('amount タグがあれば、invoice の金額と一致するか (MUST)');
+    expect(STEPS[9].points).toContain('amount タグがあれば、請求書 (bolt11) の金額と一致するか (MUST)');
   });
 
   it('titles the closing step as a summary', () => {
