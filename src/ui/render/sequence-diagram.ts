@@ -28,7 +28,7 @@ function rowTarget(isPast: boolean, index: number, className: string, text?: str
   return button;
 }
 
-function renderMessage(index: number, interaction: Interaction, isPast: boolean): HTMLElement {
+function renderMessage(index: number, step: StepDefinition, interaction: Interaction, isPast: boolean): HTMLElement {
   const { start, span, direction } = placement(interaction);
   const msg = rowTarget(isPast, index, `seq__msg seq__msg--${direction}`);
   Object.assign(msg.dataset, {
@@ -45,7 +45,7 @@ function renderMessage(index: number, interaction: Interaction, isPast: boolean)
   msg.style.setProperty('--span', String(visualSpan));
 
   const label = el('span', 'seq__label');
-  label.append(el('span', 'seq__num', stepLabel(index)), ` ${interaction.label}`);
+  label.append(el('span', 'seq__num', stepLabel(step)), ` ${interaction.label}`);
   const from = ACTORS[interaction.from].label;
   const route =
     direction === 'self'
@@ -80,8 +80,8 @@ export function renderSequenceDiagram(container: HTMLElement, steps: StepDefinit
     row.dataset.step = step.id;
     row.append(
       step.interaction
-        ? renderMessage(index, step.interaction, !isCurrent)
-        : rowTarget(!isCurrent, index, 'seq__note', `${stepLabel(index)} ${step.title}`),
+        ? renderMessage(index, step, step.interaction, !isCurrent)
+        : rowTarget(!isCurrent, index, 'seq__note', `${stepLabel(step)} ${step.title}`),
     );
     rows.append(row);
   });

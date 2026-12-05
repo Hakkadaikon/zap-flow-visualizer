@@ -31,7 +31,7 @@ export function initObserver(
     else workspace.append(panel);
     panel.scrollTop = 0; // the sticky right-hand panel scrolls on its own and would keep the old step's offset
     renderProgressDots(dots, steps, index);
-    status.textContent = `${stepLabel(index)} / ${stepLabel(steps.length - 1)}: ${step.title}`;
+    status.textContent = `${stepLabel(step)} / ${stepLabel(steps[steps.length - 1])}: ${step.title}`;
 
     prev.disabled = playerStatus === 'atStart';
     next.disabled = playerStatus === 'atEnd';

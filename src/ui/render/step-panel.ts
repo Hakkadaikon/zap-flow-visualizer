@@ -10,7 +10,7 @@ export function renderStepPanel(
   firstMentions: ReadonlyMap<TermId, number>,
 ): void {
   const title = el('h2', 'panel__title');
-  title.append(el('span', 'panel__num', stepLabel(index)), ` ${step.title}`);
+  title.append(el('span', 'panel__num', stepLabel(step)), ` ${step.title}`);
   // The acting actor "says" the summary; a step without an exchange is the wrap-up.
   const speaker = step.interaction ? ACTORS[step.interaction.from] : { icon: '💡', label: 'まとめ' };
   const who = el('figcaption', 'bubble__who');
@@ -51,7 +51,7 @@ export function renderStepPanel(
     const pre = el('pre', undefined, JSON.stringify(step.payload, null, 2));
     pre.tabIndex = 0;
     pre.setAttribute('role', 'region');
-    pre.setAttribute('aria-label', `${stepLabel(index)} の実際のデータ`);
+    pre.setAttribute('aria-label', `${stepLabel(step)} の実際のデータ`);
     data.append(
       el('summary', undefined, '実際のデータを見る (JSON)'),
       el('p', 'panel__note', 'Gist に記録された実際の Zap のデータ (長い値は一部省略)'),

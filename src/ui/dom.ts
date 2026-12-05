@@ -1,3 +1,5 @@
+import type { StepDefinition } from '../domain/steps';
+
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className?: string,
@@ -15,7 +17,8 @@ export function requireElement<T extends HTMLElement = HTMLElement>(root: Parent
   return node;
 }
 
-export const stepLabel = (index: number) => `Step${index}`;
+// The number comes from the id ('step-6-1' → 'Step6-1'), keeping the source Gist's numbering for sub-steps.
+export const stepLabel = (step: Pick<StepDefinition, 'id'>) => `Step${step.id.replace(/^step-/, '')}`;
 
 // Visual-only glyph (emoji, badge); the same information is given in text elsewhere.
 export function decorative(className: string, text: string): HTMLSpanElement {

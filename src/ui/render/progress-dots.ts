@@ -9,7 +9,7 @@ export function renderProgressDots(container: HTMLElement, steps: StepDefinition
         const dot = el('button', 'dot');
         dot.type = 'button';
         dot.dataset.index = String(i);
-        dot.setAttribute('aria-label', `${stepLabel(i)}: ${step.title}`);
+        dot.setAttribute('aria-label', `${stepLabel(step)}: ${step.title}`);
         return dot;
       }),
     );
