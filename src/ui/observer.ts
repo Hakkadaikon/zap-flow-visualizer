@@ -25,6 +25,7 @@ export function initObserver(
     const step = steps[index];
     renderSequenceDiagram(diagram, steps, index);
     renderStepPanel(panel, step, index, mentions);
+    panel.scrollTop = 0; // the desktop sticky panel scrolls on its own and would keep the old step's offset
     renderProgressDots(dots, steps, index);
     status.textContent = `${stepLabel(index)} / ${stepLabel(steps.length - 1)}: ${step.title}`;
 
@@ -42,5 +43,6 @@ export function initObserver(
     render(index, playerStatus);
     // Changes only fire on a real move, so atEnd here means arrival; smoothness comes from CSS.
     if (playerStatus === 'atEnd') summaryEl.scrollIntoView({ block: 'start' });
+    else requireElement(diagram, '.seq__row.is-current').scrollIntoView({ block: 'nearest' });
   });
 }

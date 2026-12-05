@@ -464,8 +464,14 @@ kbd {
 
 /* Mobile: a fixed bottom bar keeps "next" under the thumb; dots get their own row. */
 @media (max-width: 560px) {
+  html {
+    scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
   #app {
     padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
+  .seq__row {
+    scroll-margin-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
   .controls {
     position: fixed;
@@ -482,6 +488,21 @@ kbd {
   .progress-dots {
     order: -1;
     flex-basis: 100%;
+  }
+}
+
+/* Desktop: keep "next" on screen while the diagram grows below it. */
+@media (min-width: 561px) {
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-inline: -1rem;
+    padding: 0.5rem 1rem;
+    background: var(--surface);
+  }
+  .seq__row {
+    scroll-margin-top: 4rem;
   }
 }
 
@@ -615,9 +636,40 @@ kbd {
   background: var(--surface-2);
 }
 
+.summary__table td {
+  overflow-wrap: anywhere;
+}
+
+/* Mobile: stack each failure as a card; data-label stands in for the hidden header. */
 @media (max-width: 560px) {
   .summary__basis {
     white-space: normal;
+  }
+  .summary__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .summary__table tr,
+  .summary__table th,
+  .summary__table td {
+    display: block;
+  }
+  .summary__table td {
+    border-top: 0;
+    padding: 0.2rem 0.5rem;
+  }
+  .summary__table tbody tr {
+    border-top: 1px solid var(--hairline);
+    padding: 0.4rem 0;
+  }
+  .summary__table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
   }
 }
 

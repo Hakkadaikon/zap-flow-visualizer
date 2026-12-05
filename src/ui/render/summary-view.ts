@@ -18,13 +18,15 @@ export function renderSummaryView(container: HTMLElement, summary: SummaryData):
   for (const row of summary.verificationFailures) {
     const tr = el('tr');
     tr.append(el('td', undefined, row.check), el('td', 'summary__basis', row.basis), el('td', undefined, row.meaning));
+    // data-label feeds the stacked mobile layout, where thead is hidden.
+    for (const [i, td] of [...tr.children].entries()) (td as HTMLElement).dataset.label = headRow.children[i].textContent!;
     tbody.append(tr);
   }
   table.append(el('caption', undefined, '検証に失敗したら、何が起きているか'), thead, tbody);
 
   container.replaceChildren(
     el('h2', undefined, 'まとめ'),
-    el('h3', undefined, '改ざんを防ぐ署名とハッシュの鎖'),
+    el('h3', undefined, '改ざんを見抜く署名とハッシュのつながり'),
     chain,
     el('h3', undefined, '検証失敗パターン'),
     table,

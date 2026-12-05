@@ -56,6 +56,28 @@ describe('initObserver', () => {
     expect(scroll).toHaveBeenCalledTimes(1);
   });
 
+  it('scrolls the current diagram row into view on every move except arrival at the end', () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    initObserver(root, player, STEPS, SUMMARY);
+    expect(scroll).not.toHaveBeenCalled();
+    player.next();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe($(root, '#diagram .seq__row.is-current'));
+    expect(scroll).toHaveBeenLastCalledWith({ block: 'nearest' });
+    player.goTo(STEPS.length - 1);
+    expect(scroll).toHaveBeenCalledTimes(2);
+    expect(scroll.mock.contexts[1]).toBe($(root, '#summary'));
+    scroll.mockRestore();
+  });
+
+  it('resets the panel scroll position on each render', () => {
+    initObserver(root, player, STEPS, SUMMARY);
+    const panel = $(root, '#panel');
+    panel.scrollTop = 50;
+    player.next();
+    expect(panel.scrollTop).toBe(0);
+  });
+
   it('does not scroll when the page is opened directly at the last step', () => {
     const scroll = vi.fn();
     $(root, '#summary').scrollIntoView = scroll;

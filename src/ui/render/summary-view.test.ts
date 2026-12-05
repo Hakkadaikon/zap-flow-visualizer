@@ -26,6 +26,13 @@ describe('renderSummaryView', () => {
     expect([...rows[0].children].map((c) => c.textContent)).toEqual([first.check, first.basis, first.meaning]);
   });
 
+  it('labels every body cell with its column header for the stacked mobile layout', () => {
+    const headers = [...container.querySelectorAll('thead th')].map((th) => th.textContent);
+    for (const row of container.querySelectorAll('tbody tr')) {
+      expect([...row.children].map((c) => c.getAttribute('data-label'))).toEqual(headers);
+    }
+  });
+
   it('shows the not-a-proof-of-payment caveat', () => {
     expect(container.textContent).toContain(SUMMARY.caveat);
   });
