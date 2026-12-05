@@ -9,13 +9,6 @@ const CHANNEL_NAMES: Record<Channel, string> = {
   local: '内部の処理',
 };
 
-const CHANNEL_ICONS: Record<Channel, string> = {
-  nostr: '📨',
-  http: '🌐',
-  lightning: '⚡',
-  local: '⚙️',
-};
-
 function placement({ from, to }: Interaction) {
   const a = LANE_ORDER.indexOf(from);
   const b = LANE_ORDER.indexOf(to);
@@ -26,7 +19,7 @@ function placement({ from, to }: Interaction) {
   } as const;
 }
 
-function renderMessage(index: number, interaction: Interaction, isCurrent: boolean): HTMLElement {
+function renderMessage(index: number, interaction: Interaction): HTMLElement {
   const { start, span, direction } = placement(interaction);
   const msg = el('div', `seq__msg seq__msg--${direction}`);
   Object.assign(msg.dataset, {
@@ -49,9 +42,7 @@ function renderMessage(index: number, interaction: Interaction, isCurrent: boole
     direction === 'self'
       ? `${from} 内部の処理`
       : `${from} → ${ACTORS[interaction.to].label} (${CHANNEL_NAMES[interaction.channel]})`;
-  const line = el('span', 'seq__line');
-  if (isCurrent) line.append(decorative('seq__packet', CHANNEL_ICONS[interaction.channel]));
-  msg.append(label, line, el('span', 'sr-only', route));
+  msg.append(label, el('span', 'seq__line'), el('span', 'sr-only', route));
   return msg;
 }
 
@@ -80,7 +71,7 @@ export function renderSequenceDiagram(container: HTMLElement, steps: StepDefinit
     row.dataset.step = step.id;
     row.append(
       step.interaction
-        ? renderMessage(index, step.interaction, isCurrent)
+        ? renderMessage(index, step.interaction)
         : el('div', 'seq__note', `${stepLabel(index)} ${step.title}`),
     );
     rows.append(row);
