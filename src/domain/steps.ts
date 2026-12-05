@@ -82,7 +82,7 @@ export const STEPS: StepDefinition[] = [
   },
   {
     id: 'step-1',
-    title: '支払い先のサーバーに問い合わせ',
+    title: 'ウォレットサービスに問い合わせ',
     interaction: { from: 'sender', to: 'wos', channel: 'http' },
     plainSummary:
       'Lightning Address を決まった形の URL に変換して、受取人のウォレットサービスに問い合わせる。返事で、Zap (Nostr 連携) に対応しているか、インボイスの発行先 (callback)、送れる金額の範囲が分かる。返ってきた nostrPubkey は、あとで Zap Receipt が本物か確かめるために保存しておく。',
@@ -113,7 +113,7 @@ export const STEPS: StepDefinition[] = [
     title: 'Zap Request (kind:9734) を作って署名',
     interaction: { from: 'sender', to: 'sender', channel: 'local' },
     plainSummary:
-      '送金者のアプリが「誰に (p)・いくら (amount)・どの投稿に (e)・Zap Receipt をどのリレーに出してほしいか (relays)」を書いた Zap Request を作り、送金者の秘密鍵で署名する。amount の "10000" はミリサトシなので 10 sat。コメントは content に入る。Zap Request はイベントとしてはリレーに公開しない。ただし中身は、あとで Zap Receipt の description タグに入って公開される。',
+      '送金者のアプリが「誰に (p)・いくら (amount)・どの投稿に (e)・Zap Receipt をどのリレーに公開してほしいか (relays)」を書いた Zap Request を作り、送金者の秘密鍵で署名する。amount の "10000" はミリサトシなので 10 sat。コメントは content に入る。Zap Request はイベントとしてはリレーに公開しない。ただし中身は、あとで Zap Receipt の description タグに入って公開される。',
     payload: ZAP_REQUEST,
     termRefs: ['zap-request', 'nostr-event', 'kind', 'msat', 'signature'],
   },
@@ -169,7 +169,7 @@ export const STEPS: StepDefinition[] = [
     title: 'インボイスの中身を読み取る',
     interaction: { from: 'sender', to: 'sender', channel: 'local' },
     plainSummary:
-      'ここから Step6-6 までが、Lightning Network での支払い。支払いは送金者のアプリか、アプリと連携するウォレットが行う。まず Step5 で受け取ったインボイスを読み取る。インボイスには金額、payment_hash、期限などが入っている。このインボイスには受け取るノードの公開鍵 (n フィールド) が書かれていないので、インボイスの署名から公開鍵を計算して求める。',
+      'ここから Step6-6 までが、Lightning Network での支払い。支払いは送金者のアプリか、アプリと連携するウォレットが行う。まず Step5 で受け取ったインボイスを読み取る。インボイスには金額、payment_hash、期限などが入っている。このインボイスには支払い先のノードの公開鍵 (n フィールド) が書かれていないので、インボイスの署名から公開鍵を計算して求める。',
     points: [
       '金額: lnbc100n の 100n は 100 × 0.000000001 BTC = 10 sat',
       'p (payment_hash): この値の元になった preimage を手に入れることが、支払いが済んだ証拠になる',
@@ -194,7 +194,7 @@ export const STEPS: StepDefinition[] = [
     title: '経路を選び、オニオンを作る',
     interaction: { from: 'sender', to: 'sender', channel: 'local' },
     plainSummary:
-      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、どのノードとどのノードのあいだにチャネルがあるかを記録している。支払う側はこの記録をもとに、受け取るノードまでチャネルを順に経由する経路を選ぶ。次に、経路上の各ノードへの指示 (次に使うチャネル、金額、期限) を暗号化して、1つのオニオンにまとめる。',
+      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、どのノードとどのノードのあいだにチャネルがあるかを記録している。送金者のノードはこの記録をもとに、支払い先のノードまでチャネルを順に経由する経路を選ぶ。次に、経路上の各ノードへの指示 (次に使うチャネル、金額、期限) を暗号化して、1つのオニオンにまとめる。',
     points: [
       '中継ノードが受け取りを期待する手数料の最低額は、そのノードが channel_update で公開した fee_base_msat と fee_proportional_millionths で決まる',
       '最初に送る金額は、受取人に届ける 10 sat に経路上の手数料を足した額になる',
@@ -207,7 +207,7 @@ export const STEPS: StepDefinition[] = [
     title: 'チャネルの相手のノードに HTLC を送る',
     interaction: { from: 'sender', to: 'hops', channel: 'lightning' },
     plainSummary:
-      '支払う側のノードは、チャネルを持っている相手のノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて2者が commitment_signed で HTLC を含む新しいコミットメントトランザクションに署名し、revoke_and_ack で古いコミットメントトランザクションを取り消す。HTLC は残高とは別の出力としてコミットメントトランザクションに入る。',
+      '送金者のノードは、チャネルを持っている相手のノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて2者が commitment_signed で HTLC を含む新しいコミットメントトランザクションに署名し、revoke_and_ack で古いコミットメントトランザクションを取り消す。HTLC は残高とは別の出力としてコミットメントトランザクションに入る。',
     points: [
       'amount_msat: 受取人に届ける 10000 msat に、経路上の手数料を足した値',
       'payment_hash: インボイスの p と同じ値。経路上のどのチャネルでも同じ値を使う',
@@ -269,14 +269,14 @@ export const STEPS: StepDefinition[] = [
   },
   {
     id: 'step-6-6',
-    title: 'preimage が支払う側まで戻る',
+    title: 'preimage が送金者のノードまで戻る',
     interaction: { from: 'hops', to: 'sender', channel: 'lightning' },
     plainSummary:
-      '中継ノードは、受け取った preimage を SHA256 にかけて payment_hash と一致することを確かめ、同じ preimage を前のノードに返す。preimage が渡ったチャネルから順に、HTLC の金額が受け取る側のものとして確定する。preimage が支払う側まで戻ると、支払いが終わる。支払う側が受け取った preimage が、支払いが済んだ証拠になる。',
+      '中継ノードは、受け取った preimage を SHA256 にかけて payment_hash と一致することを確かめ、同じ preimage を前のノードに返す。preimage が渡ったチャネルから順に、HTLC の金額が受け取る側のものとして確定する。preimage が送金者のノードまで戻ると、支払いが終わる。送金者のノードが受け取った preimage が、支払いが済んだ証拠になる。',
     points: [
       'SHA256(preimage) が payment_hash と一致しなければ、受け取ったノードは warning を送って接続を切るか、error を送ってチャネルを閉じる (MUST)',
       '中継ノードは、同じ preimage を示して、前のノードから受け取った HTLC の金額 (次に払った金額 + 手数料) を受け取る',
-      'preimage は支払う側が保持する。この先の Nostr の手順では使わない',
+      'preimage は送金者のノードが保持する。この先の Nostr の手順では使わない',
     ],
   },
   {
@@ -284,7 +284,7 @@ export const STEPS: StepDefinition[] = [
     title: 'Zap Receipt (kind:9735) を作って署名',
     interaction: { from: 'wos', to: 'wos', channel: 'local' },
     plainSummary:
-      '入金を確認したウォレットサービスが Zap Receipt を作る。インボイス (bolt11) と、Zap Request の JSON 文字列 (description) をそのまま入れ、ウォレットサービス自身の鍵で署名する。署名した公開鍵は Step1 の nostrPubkey と同じ be1d8979…。',
+      '入金を確認したウォレットサービスが Zap Receipt を作る。インボイス (bolt11) と、Zap Request の JSON 文字列 (description) をそのまま入れ、ウォレットサービス自身の秘密鍵で署名する。署名した公開鍵は Step1 の nostrPubkey と同じ be1d8979…。',
     payload: {
       id: '0aa1eb3f7c71ba95fb05992156ae5ad9c439581ee929d33fad0c33e615bed03c',
       pubkey: WOS_NOSTR_PUBKEY,
@@ -310,12 +310,12 @@ export const STEPS: StepDefinition[] = [
   },
   {
     id: 'step-9',
-    title: '受け取ったアプリが Zap Receipt を検証',
+    title: 'Zap を表示するアプリが Zap Receipt を検証',
     interaction: { from: 'relays', to: 'viewer', channel: 'nostr' },
     plainSummary:
-      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が Zap Receipt を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 (か lud06) から LNURL のエンドポイントに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、Zap Request に amount タグがあるならインボイスの金額もそれと一致したとき、「10 sat の Zap」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない Zap Receipt」であることまでで、本当に支払われたかはサービスを信じるしかない。',
+      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が Zap Receipt を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 (か lud06) からウォレットサービスに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、Zap Request に amount タグがあるならインボイスの金額もそれと一致したとき、「10 sat の Zap」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない Zap Receipt」であることまでで、本当に支払われたかはサービスを信じるしかない。',
     points: [
-      'Zap Receipt の pubkey = 受取人の LNURL サーバーの nostrPubkey (MUST)',
+      'Zap Receipt の pubkey = ウォレットサービスの nostrPubkey (MUST)',
       'amount タグがあれば、インボイス (bolt11) の金額と一致するか (MUST)',
       'Zap Request の lnurl タグがあれば、受取人の LNURL と同じ (SHOULD)',
       'SHA256(description) = bolt11 の description_hash (実装上の追加チェック。NIP-57 Appendix E では Zap Receipt 側が満たすべき SHOULD)',
@@ -336,8 +336,8 @@ export const SUMMARY: SummaryData = {
     '送金者が Zap Request (kind:9734) に自分の秘密鍵で署名する',
     'ウォレットサービスが、Zap Request の JSON 文字列の SHA256 を BOLT11 インボイスの description_hash に入れる',
     '同じ JSON 文字列を、Zap Receipt (kind:9735) の description タグにそのまま入れる',
-    'ウォレットサービスが Zap Receipt に自分の鍵 (nostrPubkey) で署名する',
-    '検証する側は、実装上の追加チェックとして SHA256(description) と description_hash を照らし合わせ、Zap Request が差し替えられていないことを確かめる',
+    'ウォレットサービスが Zap Receipt に、nostrPubkey に対応する秘密鍵で署名する',
+    'Zap を表示するアプリは、実装上の追加チェックとして SHA256(description) と description_hash を照らし合わせ、Zap Request が差し替えられていないことを確かめる',
   ],
   verificationFailures: [
     {
@@ -346,20 +346,20 @@ export const SUMMARY: SummaryData = {
       meaning: 'Zap Receipt が途中で書き換えられたか、別の鍵で作られた偽物。どのイベントにも求められるチェック。',
     },
     {
-      check: 'Zap Receipt の pubkey ≠ 受取人の nostrPubkey',
+      check: 'Zap Receipt の pubkey ≠ ウォレットサービスの nostrPubkey',
       basis: 'NIP-57 必須 (MUST)',
       meaning: '受取人のウォレットサービスではない誰かが作った、偽の Zap Receipt。',
     },
     {
       check: 'amount タグがあれば: インボイス (bolt11) の金額 ≠ Zap Request の amount タグ',
       basis: 'NIP-57 必須 (MUST)',
-      meaning: 'ウォレットサービスが、Zap Request と違う金額のインボイスを出している (不具合か不正)。',
+      meaning: 'ウォレットサービスが、Zap Request と違う金額のインボイスを発行している (不具合か不正)。',
     },
     {
       check: 'SHA256(description) ≠ bolt11 の description_hash',
       basis: 'NIP-57 Appendix E (Zap Receipt 側の SHOULD)',
       meaning:
-        '中の Zap Request (宛先・金額・コメント) が、インボイスを発行したときのものと違う。表示する側がこれを確かめるのは、実装上の追加チェック。',
+        '中の Zap Request (宛先・金額・コメント) が、インボイスを発行したときのものと違う。Zap を表示するアプリがこれを確かめるのは、実装上の追加チェック。',
     },
     {
       check: 'Zap Request の lnurl タグ ≠ 受取人の LNURL',

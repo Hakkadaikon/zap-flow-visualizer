@@ -27,7 +27,7 @@ export const TERMS: Record<TermId, Term> = {
   zap: {
     label: 'Zap',
     explanation:
-      'Nostr 上の投稿や人に、ビットコインの Lightning Network で少額を送る仕組み。送った記録は Nostr に残る。それをタイムラインに表示するかどうかは、各クライアント次第。',
+      'Nostr 上の投稿や人に、ビットコインの Lightning Network で少額を送る仕組み。送った記録は Nostr に残る。それをタイムラインに表示するかどうかは、各 Nostr クライアント次第。',
   },
   'nostr-event': {
     label: 'Nostr イベント',
@@ -72,7 +72,7 @@ export const TERMS: Record<TermId, Term> = {
   channel: {
     label: 'チャネル',
     explanation:
-      '2つの Lightning ノードのあいだで、支払いをくり返すための仕組み。2者で管理するビットコインをブロックチェーンに1回記録しておき、その後は、配分を変えた新しいトランザクション (commitment transaction) に2者で署名し、古いトランザクションを無効にして支払う。更新のたびにはブロックチェーンへ記録しない (BOLT #0, #2)。',
+      '2つの Lightning ノードのあいだで、支払いをくり返すための仕組み。2者で管理するビットコインをブロックチェーンに1回記録しておき、その後は、配分を変えた新しいコミットメントトランザクション (commitment transaction) に2者で署名し、古いコミットメントトランザクションを無効にして支払う。更新のたびにはブロックチェーンへ記録しない (BOLT #0, #2)。',
   },
   onion: {
     label: 'オニオン (onion_routing_packet)',
@@ -107,6 +107,6 @@ export const TERMS: Record<TermId, Term> = {
   'zap-receipt': {
     label: 'Zap Receipt (kind:9735)',
     explanation:
-      '受取人のウォレットサービスが「支払われた」と記録して自分の鍵で署名し、リレーに公開するイベント。支払いの証明ではない。分かるのは、そのサービスが支払われたと主張していることだけで、信じるかどうかはサービスへの信頼次第 (NIP-57 Appendix E)。',
+      '受取人のウォレットサービスが「支払われた」と記録して自分の秘密鍵で署名し、リレーに公開するイベント。支払いの証明ではない。分かるのは、そのサービスが支払われたと主張していることだけで、信じるかどうかはサービスへの信頼次第 (NIP-57 Appendix E)。',
   },
 };
