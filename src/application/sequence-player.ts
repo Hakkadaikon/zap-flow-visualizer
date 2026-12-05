@@ -1,14 +1,18 @@
 export type PlayerStatus = 'atStart' | 'inProgress' | 'atEnd';
 
-type Listener = (index: number, status: PlayerStatus) => void;
+export type PlayerListener = (index: number, status: PlayerStatus) => void;
 
 export class SequencePlayer {
   #totalSteps: number;
   #currentIndex = 0;
-  #listeners = new Set<Listener>();
+  #listeners = new Set<PlayerListener>();
 
   constructor(totalSteps: number) {
     this.#totalSteps = totalSteps;
+  }
+
+  get totalSteps(): number {
+    return this.#totalSteps;
   }
 
   get currentIndex(): number {
@@ -39,7 +43,7 @@ export class SequencePlayer {
     }
   }
 
-  subscribe(listener: Listener): () => void {
+  subscribe(listener: PlayerListener): () => void {
     this.#listeners.add(listener);
     return () => {
       this.#listeners.delete(listener);

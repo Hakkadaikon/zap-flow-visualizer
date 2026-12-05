@@ -60,6 +60,39 @@ describe('SequencePlayer', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it('notifies with atStart when prev() returns to the first step', () => {
+    const player = new SequencePlayer(3);
+    player.next();
+    const listener = vi.fn();
+    player.subscribe(listener);
+    player.prev();
+    expect(listener).toHaveBeenCalledWith(0, 'atStart');
+  });
+
+  it('returns to inProgress when stepping back from the end', () => {
+    const player = new SequencePlayer(3);
+    player.goTo(2);
+    player.prev();
+    expect(player.status).toBe('inProgress');
+  });
+
+  it('does not notify when goTo() targets the current index', () => {
+    const player = new SequencePlayer(3);
+    player.goTo(1);
+    const listener = vi.fn();
+    player.subscribe(listener);
+    player.goTo(1);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('treats a single-step sequence as already at the end', () => {
+    expect(new SequencePlayer(1).status).toBe('atEnd');
+  });
+
+  it('exposes the total number of steps', () => {
+    expect(new SequencePlayer(11).totalSteps).toBe(11);
+  });
+
   it('unsubscribe stops further notifications', () => {
     const player = new SequencePlayer(3);
     const listener = vi.fn();
