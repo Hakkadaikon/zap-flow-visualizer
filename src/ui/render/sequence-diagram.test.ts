@@ -23,6 +23,37 @@ describe('renderSequenceDiagram', () => {
     expect(heads[0].textContent).toContain(ACTORS.sender.label);
   });
 
+  it('shows a decorative actor icon above each lane name', () => {
+    renderSequenceDiagram(container, steps, 0);
+    const icons = [...container.querySelectorAll<HTMLElement>('.seq__actor > .seq__actor-icon:first-child')];
+    expect(icons.map((i) => i.textContent)).toEqual(LANE_ORDER.map((id) => ACTORS[id].icon));
+    expect(icons.every((i) => i.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('puts a decorative packet only on the current arrow, including a self-message', () => {
+    renderSequenceDiagram(container, steps, 2);
+    const packets = [...container.querySelectorAll<HTMLElement>('.seq__packet')];
+    expect(packets).toHaveLength(1);
+    expect(packets[0].closest('.seq__row')!.classList.contains('is-current')).toBe(true);
+    expect(packets[0].getAttribute('aria-hidden')).toBe('true');
+    expect(packets[0].textContent).toBe('⚙️');
+  });
+
+  it('has no packet when the current step is a note', () => {
+    renderSequenceDiagram(container, steps, 3);
+    expect(container.querySelector('.seq__packet')).toBeNull();
+  });
+
+  it.each([
+    ['nostr', '📨'],
+    ['http', '🌐'],
+    ['lightning', '⚡'],
+    ['local', '⚙️'],
+  ] as const)('shows the %s packet as %s', (channel, icon) => {
+    renderSequenceDiagram(container, [{ ...steps[1], interaction: { ...steps[1].interaction!, channel } }], 0);
+    expect(container.querySelector('.seq__packet')!.textContent).toBe(icon);
+  });
+
   it('shows the steps reached so far, stacking older ones as past', () => {
     renderSequenceDiagram(container, steps, 2);
     const rows = [...container.querySelectorAll<HTMLElement>('.seq__row')];

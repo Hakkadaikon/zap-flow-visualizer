@@ -1,12 +1,19 @@
 import { ACTORS, LANE_ORDER } from '../../domain/actors';
 import type { Channel, Interaction, StepDefinition } from '../../domain/steps';
-import { el, stepLabel } from '../dom';
+import { decorative, el, stepLabel } from '../dom';
 
 const CHANNEL_NAMES: Record<Channel, string> = {
   nostr: 'Nostr',
   http: 'HTTP',
   lightning: 'Lightning',
   local: '内部の処理',
+};
+
+const CHANNEL_ICONS: Record<Channel, string> = {
+  nostr: '📨',
+  http: '🌐',
+  lightning: '⚡',
+  local: '⚙️',
 };
 
 function placement({ from, to }: Interaction) {
@@ -19,7 +26,7 @@ function placement({ from, to }: Interaction) {
   } as const;
 }
 
-function renderMessage(index: number, interaction: Interaction): HTMLElement {
+function renderMessage(index: number, interaction: Interaction, isCurrent: boolean): HTMLElement {
   const { start, span, direction } = placement(interaction);
   const msg = el('div', `seq__msg seq__msg--${direction}`);
   Object.assign(msg.dataset, {
@@ -42,7 +49,9 @@ function renderMessage(index: number, interaction: Interaction): HTMLElement {
     direction === 'self'
       ? `${from} 内部の処理`
       : `${from} → ${ACTORS[interaction.to].label} (${CHANNEL_NAMES[interaction.channel]})`;
-  msg.append(label, el('span', 'seq__line'), el('span', 'sr-only', route));
+  const line = el('span', 'seq__line');
+  if (isCurrent) line.append(decorative('seq__packet', CHANNEL_ICONS[interaction.channel]));
+  msg.append(label, line, el('span', 'sr-only', route));
   return msg;
 }
 
@@ -56,17 +65,22 @@ export function renderSequenceDiagram(container: HTMLElement, steps: StepDefinit
     const actor = el('div', 'seq__actor');
     actor.dataset.actor = id;
     if (current && (current.from === id || current.to === id)) actor.classList.add('is-active');
-    actor.append(el('span', 'seq__actor-name', ACTORS[id].label), el('span', 'seq__actor-role', ACTORS[id].role));
+    actor.append(
+      decorative('seq__actor-icon', ACTORS[id].icon),
+      el('span', 'seq__actor-name', ACTORS[id].label),
+      el('span', 'seq__actor-role', ACTORS[id].role),
+    );
     head.append(actor);
   }
 
   const rows = el('ol', 'seq__rows');
   steps.slice(0, currentIndex + 1).forEach((step, index) => {
-    const row = el('li', `seq__row ${index === currentIndex ? 'is-current' : 'is-past'}`);
+    const isCurrent = index === currentIndex;
+    const row = el('li', `seq__row ${isCurrent ? 'is-current' : 'is-past'}`);
     row.dataset.step = step.id;
     row.append(
       step.interaction
-        ? renderMessage(index, step.interaction)
+        ? renderMessage(index, step.interaction, isCurrent)
         : el('div', 'seq__note', `${stepLabel(index)} ${step.title}`),
     );
     rows.append(row);

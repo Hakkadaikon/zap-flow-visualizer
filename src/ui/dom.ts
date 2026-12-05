@@ -16,3 +16,10 @@ export function requireElement<T extends HTMLElement = HTMLElement>(root: Parent
 }
 
 export const stepLabel = (index: number) => `Step${index}`;
+
+// Visual-only glyph (emoji, badge); the same information is given in text elsewhere.
+export function decorative(className: string, text: string): HTMLSpanElement {
+  const node = el('span', className, text);
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
