@@ -38,6 +38,16 @@ describe('renderSequenceDiagram', () => {
     expect(rows[0].classList.contains('is-past')).toBe(true);
   });
 
+  it('makes past arrows buttons that carry their step index, and leaves the current one inert', () => {
+    renderSequenceDiagram(container, [...steps.slice(0, 3), steps[3], steps[0]], 4);
+    const rows = [...container.querySelectorAll<HTMLElement>('.seq__row')];
+    const targets = rows.map((r) => r.firstElementChild as HTMLElement);
+    expect(targets.map((t) => t.tagName)).toEqual(['BUTTON', 'BUTTON', 'BUTTON', 'BUTTON', 'DIV']);
+    expect(targets.map((t) => t.dataset.index)).toEqual(['0', '1', '2', '3', undefined]);
+    expect(targets.slice(0, 4).every((t) => (t as HTMLButtonElement).type === 'button')).toBe(true);
+    expect(targets[3].classList.contains('seq__note')).toBe(true);
+  });
+
   it('draws a right-to-left arrow spanning from the sender lane to the relays lane', () => {
     renderSequenceDiagram(container, steps, 0);
     const msg = container.querySelector<HTMLElement>('.seq__msg')!;

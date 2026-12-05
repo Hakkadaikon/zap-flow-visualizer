@@ -987,3 +987,27 @@ kbd {
     scroll-margin-top: 0.5rem;
   }
 }
+
+/* Past arrows are buttons that jump back to their step. */
+.seq__row.is-past button {
+  font: inherit;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.seq__row.is-past button.seq__msg {
+  margin: 0;
+  border: 0;
+  padding-block: 0.3rem;
+  border-radius: 6px;
+}
+
+.seq__row.is-past button:hover {
+  background: var(--surface-2);
+}
+
+.seq__row.is-past button:hover .seq__label,
+.seq__row.is-past button:hover.seq__note {
+  color: var(--text);
+}

@@ -62,6 +62,18 @@ describe('bindControls', () => {
     expect(player.currentIndex).toBe(3);
   });
 
+  it('jumps to the step of a clicked past arrow, even when the click lands on its label (delegated on #diagram)', () => {
+    bindControls(root, player);
+    player.goTo(3);
+    const arrow = document.createElement('button');
+    arrow.dataset.index = '1';
+    const label = document.createElement('span');
+    arrow.append(label);
+    root.querySelector('#diagram')!.append(arrow);
+    label.click();
+    expect(player.currentIndex).toBe(1);
+  });
+
   it('ignores clicks on #dots that miss a dot', () => {
     bindControls(root, player);
     root.querySelector<HTMLElement>('#dots')!.click();
@@ -98,6 +110,10 @@ describe('bindControls', () => {
     dot.dataset.index = '2';
     root.querySelector('#dots')!.append(dot);
     dot.click();
+    const arrow = document.createElement('button');
+    arrow.dataset.index = '2';
+    root.querySelector('#diagram')!.append(arrow);
+    arrow.click();
     expect(player.currentIndex).toBe(0);
   });
 });

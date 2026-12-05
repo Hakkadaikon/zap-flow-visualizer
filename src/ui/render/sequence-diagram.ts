@@ -19,9 +19,18 @@ function placement({ from, to }: Interaction) {
   } as const;
 }
 
-function renderMessage(index: number, interaction: Interaction): HTMLElement {
+// A past arrow is a button: clicking it (or Enter) jumps back to that step.
+function rowTarget(isPast: boolean, index: number, className: string, text?: string): HTMLElement {
+  if (!isPast) return el('div', className, text);
+  const button = el('button', className, text);
+  button.type = 'button';
+  button.dataset.index = String(index);
+  return button;
+}
+
+function renderMessage(index: number, interaction: Interaction, isPast: boolean): HTMLElement {
   const { start, span, direction } = placement(interaction);
-  const msg = el('div', `seq__msg seq__msg--${direction}`);
+  const msg = rowTarget(isPast, index, `seq__msg seq__msg--${direction}`);
   Object.assign(msg.dataset, {
     from: interaction.from,
     to: interaction.to,
@@ -71,8 +80,8 @@ export function renderSequenceDiagram(container: HTMLElement, steps: StepDefinit
     row.dataset.step = step.id;
     row.append(
       step.interaction
-        ? renderMessage(index, step.interaction)
-        : el('div', 'seq__note', `${stepLabel(index)} ${step.title}`),
+        ? renderMessage(index, step.interaction, !isCurrent)
+        : rowTarget(!isCurrent, index, 'seq__note', `${stepLabel(index)} ${step.title}`),
     );
     rows.append(row);
   });
