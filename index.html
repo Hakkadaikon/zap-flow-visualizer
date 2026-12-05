@@ -3,32 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Zap のしくみを1手順ずつ見るサイト</title>
-    <link rel="stylesheet" href="/src/style.css" />
+    <meta name="description" content="Nostr の Zap (NIP-57) で何が起きているかを、動くシーケンス図で1手順ずつ見るサイト" />
+    <title>⚡ Zap のしくみを1手順ずつ見る</title>
   </head>
   <body>
-    <div id="app">
+    <main id="app">
       <header class="intro">
-        <h1>Lightning Zap のしくみを、1手順ずつ見る</h1>
+        <h1>⚡ Zap のしくみを、1手順ずつ見る</h1>
         <p>
-          Nostr や Bitcoin を知らなくても大丈夫。送金者・ウォレットサービス・リレーの3者が
-          何をやり取りしているかを、ボタンを押すだけで順番に確認できます。
+          <strong>Zap</strong> は、SNS プロトコル Nostr の投稿に、ビットコインで少額を送る「投げ銭」です。
+          1回の Zap の裏で、4者のあいだを11回のやり取りが行き来しています。
+          Nostr や Bitcoin を知らなくても大丈夫。実際に記録された Zap をもとに、順番に追いかけます。
         </p>
+        <p class="intro__hint">「次へ」ボタンか <kbd>→</kbd> キーで1手順ずつ進みます。</p>
       </header>
 
-      <section id="lanes" class="lane-view" aria-label="シーケンス図"></section>
+      <section class="stage" aria-label="シーケンス図">
+        <p id="status" class="status" aria-live="polite"></p>
+        <ul class="legend" aria-label="矢印の色の意味">
+          <li data-channel="nostr">Nostr (リレー経由)</li>
+          <li data-channel="http">HTTP (LNURL)</li>
+          <li data-channel="lightning">Lightning で送金</li>
+          <li data-channel="local">内部の処理</li>
+        </ul>
+        <div id="diagram" class="diagram"></div>
+        <nav class="controls" aria-label="手順の移動">
+          <button id="prev-btn" type="button">← 前へ</button>
+          <div id="dots" class="progress-dots" role="group" aria-label="手順を選ぶ"></div>
+          <button id="next-btn" type="button" class="controls__next">次へ →</button>
+        </nav>
+      </section>
 
-      <nav class="controls">
-        <button id="prev-btn" type="button">← 前へ</button>
-        <button id="next-btn" type="button">次へ →</button>
-      </nav>
+      <article id="panel" class="panel" aria-label="この手順の説明"></article>
 
-      <div id="dots" class="progress-dots" aria-label="進捗"></div>
+      <section id="summary" class="summary" aria-label="まとめ" hidden></section>
 
-      <section id="payload" class="payload-panel" aria-label="このステップの詳細"></section>
-
-      <section id="summary" class="summary-view" aria-label="まとめ" hidden></section>
-    </div>
+      <footer class="footer">
+        <p>
+          仕様: <a href="https://github.com/nostr-protocol/nips/blob/master/57.md">NIP-57 Lightning Zaps</a> /
+          <a href="https://github.com/lnurl/luds">LNURL (LUD-06, LUD-16)</a> /
+          <a href="https://github.com/lightning/bolts/blob/master/11-payment-encoding.md">BOLT11</a>
+        </p>
+      </footer>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

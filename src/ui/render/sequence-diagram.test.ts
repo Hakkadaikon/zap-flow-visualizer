@@ -1,0 +1,75 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { renderSequenceDiagram } from './sequence-diagram';
+import { ACTORS, LANE_ORDER } from '../../domain/actors';
+import type { StepDefinition } from '../../domain/steps';
+
+const steps: StepDefinition[] = [
+  { id: 'step-0', title: 'a', plainSummary: 'x', interaction: { from: 'relays', to: 'sender', label: 'rtl', channel: 'nostr' } },
+  { id: 'step-1', title: 'b', plainSummary: 'x', interaction: { from: 'sender', to: 'wos', label: 'ltr', channel: 'http' } },
+  { id: 'step-2', title: 'c', plainSummary: 'x', interaction: { from: 'wos', to: 'wos', label: 'self', channel: 'local' } },
+  { id: 'step-3', title: 'd', plainSummary: 'x' },
+];
+
+describe('renderSequenceDiagram', () => {
+  let container: HTMLElement;
+  beforeEach(() => {
+    container = document.createElement('div');
+  });
+
+  it('renders one lane header per actor, in lane order', () => {
+    renderSequenceDiagram(container, steps, 0);
+    const heads = [...container.querySelectorAll<HTMLElement>('.seq__actor')];
+    expect(heads.map((h) => h.dataset.actor)).toEqual(LANE_ORDER);
+    expect(heads[0].textContent).toContain(ACTORS.sender.label);
+  });
+
+  it('shows the steps reached so far, stacking older ones as past', () => {
+    renderSequenceDiagram(container, steps, 2);
+    const rows = [...container.querySelectorAll<HTMLElement>('.seq__row')];
+    expect(rows.map((r) => r.dataset.step)).toEqual(['step-0', 'step-1', 'step-2']);
+    expect(rows.map((r) => r.classList.contains('is-current'))).toEqual([false, false, true]);
+    expect(rows[0].classList.contains('is-past')).toBe(true);
+  });
+
+  it('draws a right-to-left arrow spanning from the sender lane to the relays lane', () => {
+    renderSequenceDiagram(container, steps, 0);
+    const msg = container.querySelector<HTMLElement>('.seq__msg')!;
+    expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '3' });
+    expect(msg.textContent).toContain('rtl');
+  });
+
+  it('draws a left-to-right arrow between adjacent lanes', () => {
+    renderSequenceDiagram(container, steps, 1);
+    const msg = container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!;
+    expect(msg.dataset).toMatchObject({ direction: 'ltr', start: '1', span: '2' });
+  });
+
+  it('draws internal processing as a self-message on one lane', () => {
+    renderSequenceDiagram(container, steps, 2);
+    const msg = container.querySelector<HTMLElement>('[data-step="step-2"] .seq__msg')!;
+    expect(msg.dataset).toMatchObject({ direction: 'self', start: '2', span: '1' });
+  });
+
+  it('renders a note instead of an arrow for a step without interaction', () => {
+    renderSequenceDiagram(container, steps, 3);
+    const row = container.querySelector('[data-step="step-3"]')!;
+    expect(row.querySelector('.seq__msg')).toBeNull();
+    expect(row.querySelector('.seq__note')).not.toBeNull();
+  });
+
+  it('highlights the lanes involved in the current step only', () => {
+    renderSequenceDiagram(container, steps, 1);
+    const active = [...container.querySelectorAll<HTMLElement>('.seq__actor.is-active')].map((h) => h.dataset.actor);
+    expect(active).toEqual(['sender', 'wos']);
+  });
+
+  it('exposes the channel so the arrow can be colored by transport', () => {
+    renderSequenceDiagram(container, steps, 1);
+    expect(container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!.dataset.channel).toBe('http');
+  });
+
+  it('labels each arrow with its step number', () => {
+    renderSequenceDiagram(container, steps, 1);
+    expect(container.querySelector('[data-step="step-1"]')!.textContent).toContain('Step1');
+  });
+});

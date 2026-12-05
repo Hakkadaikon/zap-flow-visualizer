@@ -1,41 +1,97 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { initObserver } from './observer';
 import { SequencePlayer } from '../application/sequence-player';
 import { STEPS, SUMMARY } from '../domain/steps';
+import { loadIndexBody } from '../test/index-fixture';
+
+const $ = <T extends HTMLElement = HTMLElement>(root: HTMLElement, selector: string) =>
+  root.querySelector<T>(selector)!;
 
 describe('initObserver', () => {
   let root: HTMLElement;
+  let player: SequencePlayer;
   beforeEach(() => {
-    root = document.createElement('div');
-    root.innerHTML = `
-      <div id="lanes"></div>
-      <div id="payload"></div>
-      <div id="dots"></div>
-      <div id="summary"></div>
-    `;
+    root = loadIndexBody();
+    player = new SequencePlayer(STEPS.length);
   });
 
-  it('does not render the summary view before reaching the last step', () => {
-    const player = new SequencePlayer(STEPS.length);
+  it('renders the first step immediately', () => {
     initObserver(root, player, STEPS, SUMMARY);
-    const summaryEl = root.querySelector('#summary') as HTMLElement;
-    expect(summaryEl.hidden).toBe(true);
+    expect($(root, '#panel').textContent).toContain(STEPS[0].plainSummary);
+    expect(root.querySelectorAll('#diagram .seq__row')).toHaveLength(1);
   });
 
-  it('reveals the summary view only once the player reaches atEnd', () => {
-    const player = new SequencePlayer(STEPS.length);
+  it('updates the panel, diagram and status after moving to the next step', () => {
     initObserver(root, player, STEPS, SUMMARY);
-    for (let i = 0; i < STEPS.length - 1; i++) player.next();
-    const summaryEl = root.querySelector('#summary') as HTMLElement;
-    expect(summaryEl.hidden).toBe(false);
+    player.next();
+    expect($(root, '#panel').textContent).toContain(STEPS[1].plainSummary);
+    expect(root.querySelectorAll('#diagram .seq__row')).toHaveLength(2);
+    expect($(root, '#status').textContent).toContain('Step1 / 10');
+    expect($(root, '#status').textContent).toContain(STEPS[1].title);
   });
 
-  it('unsubscribe stops DOM updates', () => {
-    const player = new SequencePlayer(STEPS.length);
+  it.each(STEPS.map((_, i) => i))('shows the summary only at the last step (index %i)', (index) => {
+    initObserver(root, player, STEPS, SUMMARY);
+    player.goTo(index);
+    const summary = $(root, '#summary');
+    const atEnd = index === STEPS.length - 1;
+    expect(summary.hidden).toBe(!atEnd);
+    expect(summary.querySelector('table') !== null).toBe(atEnd);
+  });
+
+  it('hides the summary again when stepping back from the end', () => {
+    initObserver(root, player, STEPS, SUMMARY);
+    player.goTo(STEPS.length - 1);
+    player.prev();
+    expect($(root, '#summary').hidden).toBe(true);
+  });
+
+  it('scrolls the summary into view when the last step is reached, not on other renders', () => {
+    const scroll = vi.fn();
+    const summary = $(root, '#summary');
+    summary.scrollIntoView = scroll;
+    initObserver(root, player, STEPS, SUMMARY);
+    player.goTo(STEPS.length - 2);
+    expect(scroll).not.toHaveBeenCalled();
+    player.next();
+    expect(scroll).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not scroll when the page is opened directly at the last step', () => {
+    const scroll = vi.fn();
+    $(root, '#summary').scrollIntoView = scroll;
+    player.goTo(STEPS.length - 1);
+    initObserver(root, player, STEPS, SUMMARY);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('disables prev at the start and next at the end', () => {
+    initObserver(root, player, STEPS, SUMMARY);
+    const prev = $<HTMLButtonElement>(root, '#prev-btn');
+    const next = $<HTMLButtonElement>(root, '#next-btn');
+    expect([prev.disabled, next.disabled]).toEqual([true, false]);
+    player.next();
+    expect([prev.disabled, next.disabled]).toEqual([false, false]);
+    player.goTo(STEPS.length - 1);
+    expect([prev.disabled, next.disabled]).toEqual([false, true]);
+  });
+
+  it('jumps to a step when its progress dot is clicked', () => {
+    initObserver(root, player, STEPS, SUMMARY);
+    root.querySelectorAll<HTMLButtonElement>('#dots button')[4].click();
+    expect(player.currentIndex).toBe(4);
+  });
+
+  it('stops updating after unsubscribe', () => {
     const unsubscribe = initObserver(root, player, STEPS, SUMMARY);
     unsubscribe();
-    const dotsBefore = (root.querySelector('#dots') as HTMLElement).innerHTML;
+    const before = $(root, '#panel').innerHTML;
     player.next();
-    expect((root.querySelector('#dots') as HTMLElement).innerHTML).toBe(dotsBefore);
+    expect($(root, '#panel').innerHTML).toBe(before);
+  });
+
+  it('fails loudly when a required element is missing', () => {
+    $(root, '#panel').remove();
+    expect(() => initObserver(root, player, STEPS, SUMMARY)).toThrow('#panel');
   });
 });

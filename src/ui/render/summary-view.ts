@@ -1,39 +1,33 @@
 import type { SummaryData } from '../../domain/steps';
+import { el } from '../dom';
 
 export function renderSummaryView(container: HTMLElement, summary: SummaryData): void {
-  container.innerHTML = '';
+  const chain = el('ol', 'summary__chain');
+  for (const label of summary.chainDiagramSteps) chain.append(el('li', undefined, label));
 
-  const chainSection = document.createElement('section');
-  chainSection.className = 'summary-view__chain';
-  const chainTitle = document.createElement('h3');
-  chainTitle.textContent = '改竄防止の暗号学的チェーン';
-  chainSection.appendChild(chainTitle);
-  const chainList = document.createElement('ol');
-  for (const label of summary.chainDiagramSteps) {
-    const li = document.createElement('li');
-    li.textContent = label;
-    chainList.appendChild(li);
+  const table = el('table', 'summary__table');
+  const headRow = el('tr');
+  for (const label of ['失敗したチェック', '根拠', '意味']) {
+    const th = el('th', undefined, label);
+    th.scope = 'col';
+    headRow.append(th);
   }
-  chainSection.appendChild(chainList);
-  container.appendChild(chainSection);
-
-  const failureSection = document.createElement('section');
-  failureSection.className = 'summary-view__failures';
-  const failureTitle = document.createElement('h3');
-  failureTitle.textContent = '検証失敗パターン';
-  failureSection.appendChild(failureTitle);
-  const table = document.createElement('table');
+  const thead = el('thead');
+  thead.append(headRow);
+  const tbody = el('tbody');
   for (const row of summary.verificationFailures) {
-    const tr = document.createElement('tr');
-    tr.className = 'summary-view__failure-row';
-    const checkCell = document.createElement('td');
-    checkCell.textContent = row.check;
-    const meaningCell = document.createElement('td');
-    meaningCell.textContent = row.meaning;
-    tr.appendChild(checkCell);
-    tr.appendChild(meaningCell);
-    table.appendChild(tr);
+    const tr = el('tr');
+    tr.append(el('td', undefined, row.check), el('td', 'summary__basis', row.basis), el('td', undefined, row.meaning));
+    tbody.append(tr);
   }
-  failureSection.appendChild(table);
-  container.appendChild(failureSection);
+  table.append(el('caption', undefined, '検証に失敗したら、何が起きているか'), thead, tbody);
+
+  container.replaceChildren(
+    el('h2', undefined, 'まとめ'),
+    el('h3', undefined, '改ざんを防ぐ署名とハッシュの鎖'),
+    chain,
+    el('h3', undefined, '検証失敗パターン'),
+    table,
+    el('p', 'summary__caveat', summary.caveat),
+  );
 }

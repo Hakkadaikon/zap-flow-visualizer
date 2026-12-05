@@ -1,9 +1,10 @@
-import type { SequencePlayer } from '../application/sequence-player';
-import type { StepDefinition, SummaryData } from '../domain/steps';
-import { renderLaneView } from './render/lane-view';
-import { renderPayloadPanel } from './render/payload-panel';
+import type { PlayerStatus, SequencePlayer } from '../application/sequence-player';
+import { firstMentions, type StepDefinition, type SummaryData } from '../domain/steps';
+import { renderSequenceDiagram } from './render/sequence-diagram';
+import { renderStepPanel } from './render/step-panel';
 import { renderProgressDots } from './render/progress-dots';
 import { renderSummaryView } from './render/summary-view';
+import { requireElement, stepLabel } from './dom';
 
 export function initObserver(
   root: HTMLElement,
@@ -11,24 +12,36 @@ export function initObserver(
   steps: StepDefinition[],
   summary: SummaryData,
 ): () => void {
-  const lanes = root.querySelector('#lanes') as HTMLElement;
-  const payload = root.querySelector('#payload') as HTMLElement;
-  const dots = root.querySelector('#dots') as HTMLElement;
-  const summaryEl = root.querySelector('#summary') as HTMLElement;
+  const diagram = requireElement(root, '#diagram');
+  const panel = requireElement(root, '#panel');
+  const dots = requireElement(root, '#dots');
+  const status = requireElement(root, '#status');
+  const summaryEl = requireElement(root, '#summary');
+  const prev = requireElement<HTMLButtonElement>(root, '#prev-btn');
+  const next = requireElement<HTMLButtonElement>(root, '#next-btn');
+  const mentions = firstMentions(steps);
 
-  const render = (index: number, status: string) => {
-    renderLaneView(lanes, steps, index);
-    renderPayloadPanel(payload, steps[index]);
-    renderProgressDots(dots, steps.length, index);
+  const render = (index: number, playerStatus: PlayerStatus) => {
+    const step = steps[index];
+    renderSequenceDiagram(diagram, steps, index);
+    renderStepPanel(panel, step, index, mentions);
+    renderProgressDots(dots, steps, index, (i) => player.goTo(i));
+    status.textContent = `${stepLabel(index)} / ${steps.length - 1} — ${step.title}`;
 
-    const atEnd = status === 'atEnd';
+    prev.disabled = playerStatus === 'atStart';
+    next.disabled = playerStatus === 'atEnd';
+
+    const atEnd = playerStatus === 'atEnd';
     summaryEl.hidden = !atEnd;
-    if (atEnd) {
-      renderSummaryView(summaryEl, summary);
-    }
+    if (atEnd) renderSummaryView(summaryEl, summary);
+    else summaryEl.replaceChildren();
   };
 
   render(player.currentIndex, player.status);
-
-  return player.subscribe(render);
+  return player.subscribe((index, playerStatus) => {
+    const wasAtEnd = !summaryEl.hidden;
+    render(index, playerStatus);
+    // Scroll only on arrival so the summary below the fold isn't missed; smoothness comes from CSS.
+    if (playerStatus === 'atEnd' && !wasAtEnd) summaryEl.scrollIntoView({ block: 'start' });
+  });
 }

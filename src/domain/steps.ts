@@ -1,238 +1,278 @@
 import type { ActorId } from './actors';
 import type { TermId } from './terms';
 
+// nostr: relay WebSocket / http: LNURL HTTP API / lightning: Lightning Network payment / local: no network.
+export type Channel = 'nostr' | 'http' | 'lightning' | 'local';
+
+export interface Interaction {
+  from: ActorId;
+  to: ActorId;
+  label: string;
+  channel: Channel;
+}
+
 export interface StepDefinition {
   id: string;
-  order: number;
   title: string;
-  actorFrom: ActorId | 'system';
-  actorTo: ActorId | 'system';
+  // Absent for a step with no message exchange; from === to means internal processing.
+  interaction?: Interaction;
   plainSummary: string;
+  points?: string[];
   payload?: unknown;
   termRefs?: TermId[];
 }
 
 export interface VerificationFailureRow {
   check: string;
+  basis: string;
   meaning: string;
 }
 
 export interface SummaryData {
-  verificationFailures: VerificationFailureRow[];
   chainDiagramSteps: string[];
+  verificationFailures: VerificationFailureRow[];
+  caveat: string;
 }
 
-const SAMPLE_ZAP_REQUEST = {
+// Real events observed on wss://yabu.me (from the source Gist). Long hex values are kept as-is.
+const RECIPIENT_PUBKEY = '101b30ee88c27a13de68bf7c8c06368ea3e3e837641595c18675677d18a46a45';
+const TARGET_EVENT_ID = 'ba071c6f0167580f62aef79d7cdb626f696fc910d81bcc4c3d961911c279c0a4';
+const WOS_NOSTR_PUBKEY = 'be1d89794bf92de5dd64c1e60f6a2c70c140abac9932418fee30c5c637fe9479';
+const CALLBACK = 'https://livingroomofsatoshi.com/api/v1/lnurl/payreq/353f578e-8a2a-4fd5-a097-c67946c1ab90';
+const BOLT11 =
+  'lnbc100n1p5lrzp9pp5r95takpy0z38g78h9vcekf7ahzj9aada6rkjh4afakmcxngs7hfqhp5k5cltmcjthe6jp5ngx6x9cngg7446atcxzg0gd6v7p27symdlfrqcqzzsxqyz5vqsp5lzfe8rcst33d4eg6upa2prpuedtnrpheevmx3zvppjzhcx8fadus9qxpqysgq0yu9wvqfkqwpmzxtg08v2jjl0nlc0mn80nnf5thmu8673pglfsnqprwg9zngd8r9mdmak79ruqk22aj7n3cskduyredqczm6k6tfj8cqkg9r5r';
+
+const ZAP_REQUEST = {
   id: '9b7d15a8021876beb3a3882faf940b8425ea6bae2d88ca966a86cd6e6704fe3c',
   pubkey: 'f11e91c5bf486fbcb930d82811d026b113a5cfb77bc8ab91439a7b8759a0b04a',
   created_at: 1777436708,
   kind: 9734,
   tags: [
-    ['p', '101b30ee88c27a13de68bf7c8c06368ea3e3e837641595c18675677d18a46a45'],
+    ['p', RECIPIENT_PUBKEY],
     ['amount', '10000'],
-    ['e', 'ba071c6f0167580f62aef79d7cdb626f696fc910d81bcc4c3d961911c279c0a4'],
+    ['e', TARGET_EVENT_ID],
     [
       'relays',
       'wss://nostrja-kari.heguro.com',
       'wss://nrelay-jp.c-stellar.net',
       'wss://relay.snort.social',
       'wss://nos.lol',
+      'wss://r.bitcoinhold.net',
       'wss://relay.damus.io',
+      'wss://relay-jp.nostr.wirednet.jp',
+      'wss://relay.nostr.band',
+      'wss://r.kojira.io',
     ],
   ],
   content: 'Great post 👍',
-  sig: 'a81fcb6688fa32d69aa0d74303e0c105a01e0865d4fff1746aa5e44d3a7fe52824ec697f7757c5db7394e510c4dcf8aafff5a77...',
-};
-
-const SAMPLE_CALLBACK_REQUEST = {
-  method: 'GET',
-  url: 'https://livingroomofsatoshi.com/api/v1/lnurl/payreq/353f578e-8a2a-4fd5-a097-c67946c1ab90',
-  query: {
-    amount: '10000',
-    nostr: '(URLエンコードされた kind:9734 のJSON文字列)',
-    comment: 'Great post 👍',
-  },
-};
-
-const SAMPLE_INVOICE_RESPONSE = {
-  pr: 'lnbc100n1p5lrzp9pp5r95takpy0z38g78h9vcekf7ahzj9aada6rkjh4afakmcxngs7hfqhp5k5cltmcjthe6jp5ngx6x9cngg7446atcxzg0gd6v7p27symdlfrqcqzzsxqyz5vqsp5lzfe8rcst33d4eg6upa2prpuedtnrpheevmx3zvppjzhcx8fadus9qxpqysgq0yu9wvqfkqwpmzxtg08v2jjl0nlc0mn80nnf5thmu8673pglfsnqprwg9zngd8r9mdmak79ruqk22aj7n3cskduyredqczm6k6tfj8cqkg9r5r',
-  routes: [],
-};
-
-const SAMPLE_ZAP_RECEIPT = {
-  id: '0aa1eb3f7c71ba95fb05992156ae5ad9c439581ee929d33fad0c33e615bed03c',
-  pubkey: 'be1d89794bf92de5dd64c1e60f6a2c70c140abac9932418fee30c5c637fe9479',
-  created_at: 1777436713,
-  kind: 9735,
-  content: '',
-  tags: [
-    ['p', '101b30ee88c27a13de68bf7c8c06368ea3e3e837641595c18675677d18a46a45'],
-    ['e', 'ba071c6f0167580f62aef79d7cdb626f696fc910d81bcc4c3d961911c279c0a4'],
-    ['bolt11', SAMPLE_INVOICE_RESPONSE.pr],
-    ['description', '(kind:9734 のJSON文字列そのまま)'],
-  ],
+  sig: 'a81fcb6688fa32d69aa0d74303e0c105a01e0865d4fff1746aa5e44d3a7fe52824ec697f7757c5db7394e510c4dcf8aafff5a77…(省略)',
 };
 
 export const STEPS: StepDefinition[] = [
   {
     id: 'step-0',
-    order: 0,
-    title: 'Step0: 受取人プロフィールの取得',
-    actorFrom: 'relays',
-    actorTo: 'sender',
+    title: '受取人のプロフィールを取得',
+    interaction: { from: 'relays', to: 'sender', label: 'プロフィール (kind:0) を受け取る', channel: 'nostr' },
     plainSummary:
-      'まず送金者のクライアントが、Zapを送りたい相手のプロフィール情報をNostrのリレーから取ってくる。ここに「どこに支払えばいいか」を示すLightning Addressが書かれている。',
-    termRefs: ['nostr-event', 'kind', 'relay', 'lud16'],
+      'Zap を送りたい相手のプロフィールを、送金者のアプリがリレーから読み込む。プロフィールには「どこに払えばいいか」を示す支払い先 (lud16 の Lightning Address か、lud06 の LNURL) が書いてあり、これがあればアプリは Zap ボタンを表示できる。',
+    points: ['kind:0 の content (JSON 文字列) をパースする', 'lud16 か lud06 を取り出す。どちらも無ければ Zap できない'],
+    payload: { kind: 0, pubkey: RECIPIENT_PUBKEY, content: { lud16: 'hakkadaikon@walletofsatoshi.com', '…': '(名前などは省略)' } },
+    termRefs: ['zap', 'nostr-event', 'kind', 'relay', 'lud16'],
   },
   {
     id: 'step-1',
-    order: 1,
-    title: 'Step1: LUD-16 エンドポイントへの問い合わせ',
-    actorFrom: 'sender',
-    actorTo: 'wos',
+    title: '支払い先のサーバーに問い合わせ',
+    interaction: { from: 'sender', to: 'wos', label: 'GET /.well-known/lnurlp/…', channel: 'http' },
     plainSummary:
-      'Lightning Address (例: user@wallet.example) を、決まった形式のURLに変換して問い合わせる。相手がNostrのZapに対応しているか、送れる金額の上限・下限はいくつかを教えてもらう。',
+      'Lightning Address を決まった形の URL に変換して、受取人のウォレットサービスに問い合わせる。返事で、Zap (Nostr 連携) に対応しているか、請求書の発行先 (callback)、送れる金額の範囲が分かる。返ってきた nostrPubkey は、あとで受領書が本物か確かめるために覚えておく。',
+    points: [
+      'allowsNostr: true → Zap に対応している',
+      'nostrPubkey → 受領書 (kind:9735) に署名するはずの公開鍵。Step9 で照合する',
+      'minSendable 1000 msat (= 1 sat) 〜 maxSendable 100000000000 msat (= 1億 sat = 1 BTC)',
+      'callback → 次に依頼書を送る URL',
+    ],
     payload: {
-      from: 'hakkadaikon@walletofsatoshi.com',
-      to: 'https://walletofsatoshi.com/.well-known/lnurlp/hakkadaikon',
+      request: 'GET https://walletofsatoshi.com/.well-known/lnurlp/hakkadaikon',
+      response: {
+        callback: CALLBACK,
+        maxSendable: 100000000000,
+        minSendable: 1000,
+        metadata:
+          '[["text/plain","Pay to Wallet of Satoshi user: hakkadaikon"],["text/identifier","hakkadaikon@walletofsatoshi.com"]]',
+        commentAllowed: 255,
+        tag: 'payRequest',
+        allowsNostr: true,
+        nostrPubkey: WOS_NOSTR_PUBKEY,
+      },
     },
-    termRefs: ['lud16', 'lnurl-pay'],
+    termRefs: ['lud16', 'lnurl-pay', 'msat'],
   },
   {
     id: 'step-2',
-    order: 2,
-    title: 'Step2: Zap Request (kind:9734) の作成',
-    actorFrom: 'sender',
-    actorTo: 'sender',
+    title: 'Zap の依頼書 (kind:9734) を作って署名',
+    interaction: { from: 'sender', to: 'sender', label: '依頼書を作り、秘密鍵で署名', channel: 'local' },
     plainSummary:
-      '送金者のクライアントが「誰に・いくら・どの投稿に対してZapしたいか」を書いた依頼書を作り、自分の秘密鍵で署名する。この時点ではまだどこにも送っていない。',
-    payload: SAMPLE_ZAP_REQUEST,
-    termRefs: ['zap-request', 'kind', 'signature'],
+      '送金者のアプリが「誰に (p)・いくら (amount)・どの投稿に (e)・受領書をどのリレーに出してほしいか (relays)」を書いた依頼書を作り、送金者の秘密鍵で署名する。amount の "10000" はミリサトシなので 10 sat。コメントは content に入る。この依頼書はリレーには公開しない。',
+    payload: ZAP_REQUEST,
+    termRefs: ['zap-request', 'msat', 'signature'],
   },
   {
     id: 'step-3',
-    order: 3,
-    title: 'Step3: callback への kind:9734 送信',
-    actorFrom: 'sender',
-    actorTo: 'wos',
+    title: '依頼書を callback に送る',
+    interaction: { from: 'sender', to: 'wos', label: 'GET callback?amount=…&nostr=…', channel: 'http' },
     plainSummary:
-      '作った依頼書をJSON文字列にしてURLに埋め込み、Step1で教えてもらった問い合わせ先(callback URL)にGETリクエストとして送る。',
-    payload: SAMPLE_CALLBACK_REQUEST,
-    termRefs: ['zap-request', 'lnurl-pay'],
+      '依頼書を JSON 文字列にして URL エンコードし、Step1 で教わった callback に GET で送る。ただの Web API 呼び出しで、Nostr のリレーは通らない。',
+    points: [
+      'amount: 依頼書の amount タグと同じ値 (msat)',
+      'nostr: 依頼書の JSON 文字列を URL エンコードしたもの',
+      'lnurl: 受取人の LNURL (推奨だが任意。今回の実データには無い)',
+      'comment: LNURL 側のコメント欄 (LUD-12)。NIP-57 のコメントは依頼書の content にある',
+    ],
+    payload: {
+      method: 'GET',
+      url: CALLBACK,
+      query: { amount: '10000', nostr: '%7B%22id%22%3A%229b7d15a8…(依頼書の JSON を URL エンコード)', comment: 'Great post 👍' },
+    },
+    termRefs: ['zap-request'],
   },
   {
     id: 'step-4',
-    order: 4,
-    title: 'Step4: ウォレットサービスによる kind:9734 の検証',
-    actorFrom: 'wos',
-    actorTo: 'wos',
+    title: 'ウォレットサービスが依頼書を検証',
+    interaction: { from: 'wos', to: 'wos', label: '依頼書をチェック', channel: 'local' },
     plainSummary:
-      'ウォレットサービスのサーバーが、届いた依頼書を厳しくチェックする。署名は本物か、金額は妥当か、宛先は自分のユーザーか、といった項目をひとつずつ確認する。どれか1つでも失敗すれば、そこで処理は止まる。',
-    payload: {
-      checks: [
-        '署名が送金者のpubkeyに対して有効か',
-        'kindが9734であるか',
-        'pタグが自サービスのユーザーを指しているか',
-        'eタグが0個または1個であるか',
-        'relaysタグに1つ以上のURLがあるか',
-        'amountタグとクエリパラメータのamountが一致するか',
-        '金額がminSendable〜maxSendableの範囲内か',
-      ],
-    },
-    termRefs: ['zap-request', 'signature', 'kind'],
+      'ウォレットサービスのサーバーが、届いた依頼書を項目ごとに確かめる。ひとつでも通らなければ請求書は発行せず、エラーを返す。',
+    points: [
+      '署名が正しい (MUST)',
+      'タグがある (MUST)',
+      'p タグ (受取人) がちょうど 1 個 (MUST)',
+      'e タグ (対象の投稿) が 0 個か 1 個 (MUST)',
+      'relays タグがある (SHOULD)',
+      'amount タグがあれば、クエリの amount と同じ (MUST)',
+      'a タグがあれば、正しいイベント座標 (MUST)',
+      'P タグ (送金者) は 0 個か 1 個 (MUST)',
+      '金額が minSendable 〜 maxSendable の範囲内 (LNURL 側のルール、LUD-06)',
+    ],
+    termRefs: ['signature'],
   },
   {
     id: 'step-5',
-    order: 5,
-    title: 'Step5: BOLT11 インボイスの生成・返却',
-    actorFrom: 'wos',
-    actorTo: 'sender',
+    title: '請求書 (BOLT11) を発行して返す',
+    interaction: { from: 'wos', to: 'sender', label: '{ pr: "lnbc100n…" }', channel: 'http' },
     plainSummary:
-      '検証に通ったら、ウォレットサービスが支払い用の「請求書」を発行して送金者に返す。この請求書には、Step2の依頼書の内容から作ったハッシュ値(指紋)が埋め込まれていて、後から改ざんを検出できるようになっている。',
-    payload: SAMPLE_INVOICE_RESPONSE,
+      '検証を通ったので、ウォレットサービスが Lightning の請求書を発行して返す。請求書の description_hash には、受け取った依頼書の JSON 文字列そのものの SHA256 が入る。改行や順番を整え直すとハッシュが変わってしまうので、文字列のまま扱うのがポイント。',
+    payload: { pr: BOLT11, routes: [] },
     termRefs: ['bolt11', 'description-hash'],
   },
   {
     id: 'step-6',
-    order: 6,
-    title: 'Step6: Lightning Network 経由の支払い実行',
-    actorFrom: 'sender',
-    actorTo: 'wos',
+    title: 'Lightning Network で支払う',
+    interaction: { from: 'sender', to: 'wos', label: '⚡ 10 sat を支払う', channel: 'lightning' },
     plainSummary:
-      '送金者が自分のウォレットを使って、受け取った請求書(BOLT11インボイス)をLightning Network上で実際に支払う。これはBitcoinのLightning Networkの決済処理そのもので、Nostrとは別の仕組み。',
+      '送金者のウォレットが請求書を Lightning Network で支払う。この矢印だけは Nostr ではなくビットコインの送金で、途中でいくつかのノードを経由することもある。支払いが終わると、送金者のウォレットは preimage という値を受け取る。',
     termRefs: ['bolt11'],
   },
   {
     id: 'step-7',
-    order: 7,
-    title: 'Step7: Zap Receipt (kind:9735) の作成',
-    actorFrom: 'wos',
-    actorTo: 'wos',
+    title: '受領書 (kind:9735) を作って署名',
+    interaction: { from: 'wos', to: 'wos', label: '受領書を作り、自分の鍵で署名', channel: 'local' },
     plainSummary:
-      'ウォレットサービスが支払いの完了を検知し、「確かに支払われました」という受領書を作る。この受領書には請求書の文字列と、元の依頼書の中身がそのままコピーされ、ウォレットサービス自身の鍵で署名される。',
-    payload: SAMPLE_ZAP_RECEIPT,
-    termRefs: ['zap-receipt', 'kind', 'signature'],
+      '入金を確認したウォレットサービスが受領書を作る。請求書 (bolt11) と、依頼書の JSON 文字列 (description) をそのまま入れ、ウォレットサービス自身の鍵で署名する。署名した公開鍵は Step1 の nostrPubkey と同じ be1d8979…。',
+    payload: {
+      id: '0aa1eb3f7c71ba95fb05992156ae5ad9c439581ee929d33fad0c33e615bed03c',
+      pubkey: WOS_NOSTR_PUBKEY,
+      created_at: 1777436713,
+      kind: 9735,
+      content: '',
+      tags: [
+        ['p', RECIPIENT_PUBKEY],
+        ['e', TARGET_EVENT_ID],
+        ['bolt11', BOLT11],
+        ['description', '{"id":"9b7d15a8…","kind":9734,…(Step2 の依頼書の JSON 文字列そのまま)}'],
+      ],
+    },
+    termRefs: ['zap-receipt', 'signature'],
   },
   {
     id: 'step-8',
-    order: 8,
-    title: 'Step8: Zap Receipt のリレーへの公開',
-    actorFrom: 'wos',
-    actorTo: 'relays',
+    title: '受領書をリレーに公開',
+    interaction: { from: 'wos', to: 'relays', label: '受領書 (kind:9735) を公開', channel: 'nostr' },
     plainSummary:
-      '出来上がった受領書を、Step2の依頼書に書かれていたリレーの一覧に向けて公開する。これで誰でも「このZapは実行された」と確認できるようになる。',
+      '受領書を、依頼書の relays タグに書かれていたリレーに公開する。これで誰でもこの Zap の記録を見られる。ただしこれは「支払われた」というウォレットサービスの主張であって、支払いの証明そのものではない。',
     termRefs: ['zap-receipt', 'relay'],
   },
   {
     id: 'step-9',
-    order: 9,
-    title: 'Step9: クライアントによる Zap Receipt の検証',
-    actorFrom: 'relays',
-    actorTo: 'sender',
+    title: '受け取ったアプリが受領書を検証',
+    interaction: { from: 'relays', to: 'viewer', label: '受領書を受け取って検証', channel: 'nostr' },
     plainSummary:
-      '他のNostrクライアントがリレーから受領書を受け取ったとき、それが本物かどうかを検証する。署名、発行者、ハッシュ値、金額がすべて一致していれば、画面に「Zapされました」と安心して表示できる。',
+      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が受領書を受け取り、表示する前に確かめる。署名した鍵が受取人のウォレットサービスの nostrPubkey と一致し、請求書の金額が依頼書の amount と一致すれば「⚡10 sat」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない受領書」であることまでで、本当に支払われたかはサービスを信じるしかない。',
+    points: [
+      '受領書の pubkey = 受取人の LNURL サーバーの nostrPubkey (MUST)',
+      'bolt11 の金額 = 依頼書の amount タグ (MUST)',
+      '依頼書の lnurl タグがあれば、受取人の LNURL と同じ (SHOULD)',
+      'SHA256(description) = bolt11 の description_hash (SHOULD)',
+    ],
     termRefs: ['zap-receipt', 'description-hash', 'signature'],
   },
   {
     id: 'step-10',
-    order: 10,
-    title: 'Step10: 検証失敗パターンのまとめ',
-    actorFrom: 'system',
-    actorTo: 'system',
+    title: 'まとめ — 検証に失敗したら何が分かるか',
     plainSummary:
-      'もし検証のどこかが失敗したら、それぞれ何を意味するのかを整理する。これを知っておくと、Zapが偽物かどうかをどう見分ければいいかが分かる。',
-    termRefs: ['signature', 'description-hash'],
+      'ここまでの流れで、依頼書・請求書・受領書が鎖のようにつながっている。下のまとめで、そのつながりと、検証が失敗したときに何が起きているかを確認しよう。',
+    termRefs: ['description-hash', 'zap-receipt'],
   },
 ];
 
 export const SUMMARY: SummaryData = {
+  chainDiagramSteps: [
+    '送金者が依頼書 (kind:9734) に自分の秘密鍵で署名する',
+    'ウォレットサービスが、依頼書の JSON 文字列の SHA256 を請求書の description_hash に入れる',
+    '同じ JSON 文字列を、受領書 (kind:9735) の description タグにそのまま入れる',
+    'ウォレットサービスが受領書に自分の鍵 (nostrPubkey) で署名する',
+    '検証する側は SHA256(description) と description_hash を照らし合わせ、依頼書が差し替えられていないことを確かめる',
+  ],
   verificationFailures: [
     {
-      check: 'kind:9735 署名無効',
-      meaning: 'イベント自体の改竄。リレーまたは中間者による攻撃の可能性がある。',
+      check: '受領書 (kind:9735) の署名が無効',
+      basis: 'Nostr の基本ルール (NIP-01)',
+      meaning: '受領書が途中で書き換えられている。どのイベントにも求められるチェック。',
     },
     {
-      check: 'pubkey ≠ nostrPubkey',
-      meaning: '正規でないサービスが発行した偽のZap Receipt。',
+      check: '受領書の pubkey ≠ 受取人の nostrPubkey',
+      basis: 'NIP-57 必須 (MUST)',
+      meaning: '受取人のウォレットサービスではない誰かが作った、偽の受領書。',
     },
     {
-      check: 'kind:9734 署名無効',
-      meaning: '送金者の偽装、またはdescriptionタグの書き換え。',
+      check: 'bolt11 の金額 ≠ 依頼書の amount タグ',
+      basis: 'NIP-57 必須 (MUST)',
+      meaning: 'ウォレットサービスが、依頼と違う金額の請求書を出している (不具合か不正)。',
     },
     {
-      check: 'description_hash 不一致',
-      meaning: 'kind:9734 の内容改竄。金額・受取人・コメントが書き換えられている。',
+      check: 'SHA256(description) ≠ bolt11 の description_hash',
+      basis: 'NIP-57 推奨 (SHOULD)',
+      meaning: '中の依頼書 (宛先・金額・コメント) が、請求書を発行したときのものと違う。',
     },
     {
-      check: 'amount 不一致',
-      meaning: 'インボイス金額とZap Requestの金額の不整合。部分的な改竄の可能性がある。',
+      check: '依頼書の lnurl タグ ≠ 受取人の LNURL',
+      basis: 'NIP-57 推奨 (SHOULD)',
+      meaning: '別の受取人あての依頼書が使い回されている。lnurl タグは任意なので、無ければ確かめられない。',
+    },
+    {
+      check: 'description 内の依頼書 (kind:9734) の署名が無効',
+      basis: '実装上の追加チェック',
+      meaning: '送金者がなりすまされている。NIP-57 の必須項目ではないが、「誰からの Zap か」を表示するなら確かめたい。',
     },
   ],
-  chainDiagramSteps: [
-    'kind:9734 (Zap Request) を送金者の秘密鍵で署名',
-    'kind:9734 全体のSHA256ハッシュを BOLT11 の description_hash に埋め込む',
-    'kind:9734 の内容をそのまま kind:9735 の description タグにコピー',
-    'kind:9735 (Zap Receipt) をウォレットサービスの秘密鍵で署名',
-    '検証時に description タグのSHA256と description_hash を照合し、改竄がないことを確認',
-  ],
+  caveat:
+    'すべてのチェックを通っても、受領書は支払いの証明ではない。「受取人のウォレットサービスが、支払われたと言っている」ことが確かめられるだけで、そのサービスを信頼する前提で成り立っている (NIP-57 Appendix E)。',
 };
+
+export function firstMentions(steps: StepDefinition[]): Map<TermId, number> {
+  const map = new Map<TermId, number>();
+  steps.forEach((step, index) => {
+    for (const term of step.termRefs ?? []) {
+      if (!map.has(term)) map.set(term, index);
+    }
+  });
+  return map;
+}

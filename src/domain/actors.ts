@@ -1,12 +1,17 @@
-export type ActorId = 'sender' | 'wos' | 'relays';
+export type ActorId = 'sender' | 'wos' | 'relays' | 'viewer';
 
 export interface Actor {
   id: ActorId;
   label: string;
+  role: string;
 }
 
 export const ACTORS: Record<ActorId, Actor> = {
-  sender: { id: 'sender', label: '送金者クライアント' },
-  wos: { id: 'wos', label: 'ウォレットサービス (WoS)' },
-  relays: { id: 'relays', label: 'Nostr リレー群' },
+  sender: { id: 'sender', label: '送金者のアプリ', role: 'Zap を送る人の Nostr クライアント' },
+  wos: { id: 'wos', label: 'ウォレットサービス', role: '受取人の財布 (Wallet of Satoshi)' },
+  relays: { id: 'relays', label: 'Nostr リレー', role: 'イベントを保存・配信するサーバー群' },
+  viewer: { id: 'viewer', label: 'ほかの人のアプリ', role: 'タイムラインを見ている誰かのクライアント' },
 };
+
+// Left-to-right lane order of the sequence diagram.
+export const LANE_ORDER: ActorId[] = ['sender', 'wos', 'relays', 'viewer'];
