@@ -195,7 +195,7 @@ export const STEPS: StepDefinition[] = [
     title: '経路を選び、オニオンを作る',
     interaction: { from: 'sender', to: 'sender', label: '経路を選び、オニオンを作る', channel: 'local' },
     plainSummary:
-      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、ネットワーク上のチャネルのつながりを手元で把握している。支払う側はこの情報をもとに、受け取るノードまでチャネルをたどってつながる経路を選ぶ。次に、経路上の各ノードへの指示 (次に使うチャネル、金額、期限) を暗号化して、1つのオニオンにまとめる。',
+      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、どのノードとどのノードのあいだにチャネルがあるかを記録している。支払う側はこの記録をもとに、受け取るノードまでチャネルを順に経由する経路を選ぶ。次に、経路上の各ノードへの指示 (次に使うチャネル、金額、期限) を暗号化して、1つのオニオンにまとめる。',
     points: [
       '中継ノードが受け取りを期待する手数料の最低額は、そのノードが channel_update で公開した fee_base_msat と fee_proportional_millionths で決まる',
       '最初に送る金額は、受取人に届ける 10 sat に経路上の手数料を足した額になる',
@@ -205,10 +205,10 @@ export const STEPS: StepDefinition[] = [
   },
   {
     id: 'step-6-3',
-    title: 'となりのノードに HTLC を送る',
+    title: 'チャネルの相手のノードに HTLC を送る',
     interaction: { from: 'sender', to: 'hops', label: 'update_add_htlc (10 sat + 手数料)', channel: 'lightning' },
     plainSummary:
-      '支払う側のノードは、チャネルでつながったとなりのノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて2者が commitment_signed で HTLC を含む新しいコミットメントトランザクションに署名し、revoke_and_ack で古いコミットメントトランザクションを取り消す。HTLC は残高とは別の出力としてコミットメントトランザクションに入る。',
+      '支払う側のノードは、チャネルを持っている相手のノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて2者が commitment_signed で HTLC を含む新しいコミットメントトランザクションに署名し、revoke_and_ack で古いコミットメントトランザクションを取り消す。HTLC は残高とは別の出力としてコミットメントトランザクションに入る。',
     points: [
       'amount_msat: 受取人に届ける 10000 msat に、経路上の手数料を足した値',
       'payment_hash: インボイスの p と同じ値。経路上のどのチャネルでも同じ値を使う',
@@ -277,7 +277,7 @@ export const STEPS: StepDefinition[] = [
     points: [
       'SHA256(preimage) が payment_hash と一致しなければ、受け取ったノードは warning を送って接続を切るか、error を送ってチャネルを閉じる (MUST)',
       '中継ノードは、同じ preimage を示して、前のノードから受け取った HTLC の金額 (次に払った金額 + 手数料) を受け取る',
-      'preimage は支払う側の手元に残る。この先の Nostr の手順では使わない',
+      'preimage は支払う側が保持する。この先の Nostr の手順では使わない',
     ],
   },
   {
@@ -327,7 +327,7 @@ export const STEPS: StepDefinition[] = [
     id: 'step-10',
     title: 'まとめ: 検証に失敗したら何が分かるか',
     plainSummary:
-      'ここまでの流れで、Zap Request・BOLT11 インボイス・Zap Receipt は署名とハッシュでつながっている。下のまとめで、そのつながりと、検証が失敗したときに何が起きているかを確認しよう。',
+      'ここまでの流れで、BOLT11 インボイスは Zap Request のハッシュを含み、Zap Receipt は Zap Request とインボイスをそのまま含む。どれも署名されている。下のまとめで、この関係と、検証が失敗したときに何が起きているかを確認しよう。',
     termRefs: ['description-hash', 'zap-receipt'],
   },
 ];

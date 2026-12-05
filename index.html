@@ -20,13 +20,13 @@
           <section class="intro__card" aria-labelledby="intro-bitcoin">
             <h2 id="intro-bitcoin">Bitcoin と Lightning とは</h2>
             <p>Bitcoin は、ピアツーピアのネットワークでやり取りされるお金です。ネットワークに参加するノードは、ブロックとトランザクションを自分でダウンロードして検証します。金額の最小単位は sat (1 BTC = 1億 sat) です。</p>
-            <p>Lightning Network は、ビットコインをブロックチェーンの外 (off-chain) で送るための、Bitcoin の上に重ねたプロトコル (layer-2) です。必要なときだけ、ブロックチェーン上の取引で決着をつけます。Zap の支払いは Lightning を使います。</p>
+            <p>Lightning Network は、ビットコインをブロックチェーンの外 (off-chain) で送るための、Bitcoin のトランザクションを使うプロトコル (layer-2) です。取り決めを守らせる必要があるときだけ、ブロックチェーン上のトランザクションを使います。Zap の支払いは Lightning を使います。</p>
             <p class="intro__source">参考: <a href="https://github.com/bitcoin/bips">BIP</a> / <a href="https://github.com/bitcoin/bitcoin">Bitcoin Core</a> / <a href="https://github.com/lightning/bolts/blob/master/00-introduction.md">BOLT #0</a> / <a href="https://github.com/lightning/bolts/blob/master/02-peer-protocol.md">BOLT #2</a> / <a href="https://github.com/lightning/bolts/blob/master/04-onion-routing.md">BOLT #4</a> / <a href="https://github.com/lightning/bolts/blob/master/07-routing-gossip.md">BOLT #7</a></p>
           </section>
           <section class="intro__card" aria-labelledby="intro-site">
             <h2 id="intro-site">このサイトで見るもの</h2>
             <p><strong>Zap</strong> は、Nostr の投稿や人に、Lightning でビットコインを少額送る仕組みです。</p>
-            <p>1回の Zap では、Step0〜Step9 の10の手順を踏みます。Step6 では、Lightning での支払いの中で起きていることを Step6-1〜Step6-6 に分けて見せます。Step10 はまとめです。実際に記録された Zap のデータをもとに、順番に追いかけます。</p>
+            <p>1回の Zap では、Step0〜Step9 の10の手順を踏みます。Step6 では、Lightning での支払いの中で起きていることを Step6-1〜Step6-6 に分けて見せます。Step10 はまとめです。実際に記録された Zap のデータをもとに、順番に説明します。</p>
             <p class="intro__source">参考: <a href="https://github.com/nostr-protocol/nips/blob/master/57.md">NIP-57</a> / データ: <a href="https://gist.github.com/Hakkadaikon/dbf2e2c380b2203d5d541f57df83f66e">Gist</a></p>
           </section>
         </div>

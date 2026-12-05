@@ -30,7 +30,7 @@ export function renderSummaryView(container: HTMLElement, summary: SummaryData):
 
   container.replaceChildren(
     el('h2', undefined, 'まとめ'),
-    el('h3', undefined, '改ざんを見抜く署名とハッシュのつながり'),
+    el('h3', undefined, '改ざんを検出する署名とハッシュの関係'),
     chain,
     el('h3', undefined, '検証失敗パターン'),
     table,

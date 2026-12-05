@@ -72,7 +72,7 @@ export const TERMS: Record<TermId, Term> = {
   channel: {
     label: 'チャネル',
     explanation:
-      '2つの Lightning ノードのあいだで開く支払い用のつながり。2者で管理するビットコインをブロックチェーンに1回記録しておき、その後は、配分を変えた新しいトランザクション (commitment transaction) に2者で署名し、古いトランザクションを無効にして支払う。更新のたびにはブロックチェーンへ記録しない (BOLT #0, #2)。',
+      '2つの Lightning ノードのあいだで、支払いをくり返すための仕組み。2者で管理するビットコインをブロックチェーンに1回記録しておき、その後は、配分を変えた新しいトランザクション (commitment transaction) に2者で署名し、古いトランザクションを無効にして支払う。更新のたびにはブロックチェーンへ記録しない (BOLT #0, #2)。',
   },
   onion: {
     label: 'オニオン (onion_routing_packet)',
@@ -97,7 +97,7 @@ export const TERMS: Record<TermId, Term> = {
   'description-hash': {
     label: 'description_hash',
     explanation:
-      'BOLT11 インボイスに埋め込む、ある文字列の SHA256 ハッシュ。Zap では Zap Request (kind:9734) の JSON 文字列そのもののハッシュになる。1文字でも違えば値が変わるので、後から Zap Request の差し替えを見抜ける。',
+      'BOLT11 インボイスに埋め込む、ある文字列の SHA256 ハッシュ。Zap では Zap Request (kind:9734) の JSON 文字列そのもののハッシュになる。1文字でも違えば値が変わるので、後から Zap Request が差し替えられたことを検出できる。',
   },
   'zap-request': {
     label: 'Zap Request (kind:9734)',
