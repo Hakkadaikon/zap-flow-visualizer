@@ -10,13 +10,14 @@ Nostr の Zap（NIP-57 Lightning Zaps）で何が起きているかを、動く�
 
 解説の根拠にしているのは、次の公式仕様だけです。
 
+- [NIP-01](https://github.com/nostr-protocol/nips/blob/master/01.md)
 - [NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md)
-- LNURL の [LUD-06 / LUD-16](https://github.com/lnurl/luds)
+- LNURL の [LUD-06 / LUD-12 / LUD-16](https://github.com/lnurl/luds)
 - [BOLT11](https://github.com/lightning/bolts)
 
 ## 見られるもの
 
-- 4者のレーン: 送金者のアプリ、ウォレットサービス、Nostr リレー、ほかの人のアプリを左から並べています。
+- 4者のレーン: 送金者のアプリ、ウォレットサービス、Nostr リレー、Zap を表示するアプリを左から並べています。
 - 矢印の色: 通信の種類を色で分けています。種類は Nostr（リレーとの WebSocket）、HTTP（LNURL の API）、Lightning（支払い）、内部処理（通信なし）の4つです。
 - 手順ごとの説明: 各手順で、平易な説明、要点、用語の解説、実際のイベントのデータを表示します。用語の解説は、その用語が最初に出た手順でだけ開いた状態にしています。
 - まとめ: 最後の手順で、署名とハッシュがどうつながって改ざんを防ぐかと、検証に失敗したときに何が分かるか（検証失敗パターン）を表で示します。すべてのチェックを通っても Zap Receipt（kind:9735）は支払いの証明にならない点も扱っています（NIP-57 Appendix E）。
