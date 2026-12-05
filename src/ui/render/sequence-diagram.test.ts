@@ -58,8 +58,8 @@ describe('renderSequenceDiagram', () => {
   it('draws a right-to-left arrow spanning from the sender lane to the relays lane', () => {
     renderSequenceDiagram(container, steps, 0);
     const msg = container.querySelector<HTMLElement>('.seq__msg')!;
-    expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '4' });
-    expect(msg.style.gridColumn).toBe('1 / span 4');
+    expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '4', side: 'start' });
+    expect([msg.style.getPropertyValue('--start'), msg.style.getPropertyValue('--span')]).toEqual(['1', '4']);
   });
 
   it('describes each arrow for screen readers with actors and channel instead of an aria-label', () => {
@@ -84,16 +84,13 @@ describe('renderSequenceDiagram', () => {
   it('draws a left-to-right arrow across the forwarding-node lane', () => {
     renderSequenceDiagram(container, steps, 1);
     const msg = container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!;
-    expect(msg.dataset).toMatchObject({ direction: 'ltr', start: '1', span: '3' });
-    expect(msg.style.gridColumn).toBe('1 / span 3');
+    expect(msg.dataset).toMatchObject({ direction: 'ltr', start: '1', span: '3', side: 'start' });
   });
 
   it('draws internal processing as a self-message on one lane', () => {
     renderSequenceDiagram(container, steps, 2);
     const msg = container.querySelector<HTMLElement>('[data-step="step-2"] .seq__msg')!;
     expect(msg.dataset).toMatchObject({ direction: 'self', start: '3', span: '1' });
-    // The label of a self-message borrows the lanes up to the right edge.
-    expect(msg.style.gridColumn).toBe('3 / span 3');
   });
 
   it('renders a note instead of an arrow for a step without interaction', () => {
@@ -113,6 +110,20 @@ describe('renderSequenceDiagram', () => {
   it('exposes the channel so the arrow can be colored by transport', () => {
     renderSequenceDiagram(container, steps, 1);
     expect(container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!.dataset.channel).toBe('http');
+  });
+
+  it('gives every arrow the full row, so its one-line label can extend past the arrow itself', () => {
+    renderSequenceDiagram(container, steps, 2);
+    for (const msg of container.querySelectorAll<HTMLElement>('.seq__msg')) {
+      expect(msg.style.gridColumn).toBe('1 / -1');
+      expect(msg.querySelectorAll('.seq__label > .seq__text')).toHaveLength(1);
+    }
+  });
+
+  it('marks arrows centred in the right half so their label is kept inside the right edge', () => {
+    const right: StepDefinition = { ...steps[0], interaction: { from: 'relays', to: 'viewer', channel: 'nostr' } };
+    renderSequenceDiagram(container, [right], 0);
+    expect(container.querySelector<HTMLElement>('.seq__msg')!.dataset.side).toBe('end');
   });
 
   it('labels each arrow with its step number and the same title the step panel shows', () => {

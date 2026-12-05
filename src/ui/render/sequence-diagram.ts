@@ -39,14 +39,18 @@ function renderMessage(index: number, step: StepDefinition, interaction: Interac
     start: String(start),
     span: String(span),
     channel: interaction.channel,
+    // Which edge a too-long label is kept inside: the one nearer the arrow's centre.
+    side: start - 1 + span / 2 > LANE_ORDER.length / 2 ? 'end' : 'start',
   });
-  // A self-message's loop sits on its own lane, but its label borrows the space up to the right edge.
-  const visualSpan = direction === 'self' ? LANE_ORDER.length - start + 1 : span;
-  msg.style.gridColumn = `${start} / span ${visualSpan}`;
-  msg.style.setProperty('--span', String(visualSpan));
+  // Every message gets the whole row so its label stays on one line; CSS draws the line from --start / --span.
+  msg.style.gridColumn = '1 / -1';
+  msg.style.setProperty('--start', String(start));
+  msg.style.setProperty('--span', String(span));
 
+  const text = el('span', 'seq__text');
+  text.append(el('span', 'seq__num', stepLabel(step)), ` ${step.title}`);
   const label = el('span', 'seq__label');
-  label.append(el('span', 'seq__num', stepLabel(step)), ` ${step.title}`);
+  label.append(text);
   const from = ACTORS[interaction.from].label;
   const route =
     direction === 'self'

@@ -457,7 +457,7 @@ kbd {
   padding: 12px 8px;
   border: 1px solid var(--hairline);
   border-radius: 10px;
-  background: var(--deep);
+  background: var(--raised);
   text-align: center;
   line-height: 1.4;
   transition:
@@ -466,7 +466,7 @@ kbd {
 }
 
 .seq__actor.is-active {
-  background: var(--raised);
+  background: #303033;
   border-color: var(--hairline-strong);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
@@ -474,7 +474,7 @@ kbd {
 .seq__actor-icon {
   width: 18px;
   height: 18px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .seq__actor.is-active .seq__actor-icon {
@@ -488,7 +488,7 @@ kbd {
 
 .seq__actor-role {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 /* Lifelines: one hairline at the center of every lane column. */
@@ -500,8 +500,8 @@ kbd {
     to right,
     transparent 0,
     transparent calc(var(--col) / 2 - 0.5px),
-    var(--hairline-strong) calc(var(--col) / 2 - 0.5px),
-    var(--hairline-strong) calc(var(--col) / 2 + 0.5px),
+    rgb(237 237 237 / 0.26) calc(var(--col) / 2 - 0.5px),
+    rgb(237 237 237 / 0.26) calc(var(--col) / 2 + 0.5px),
     transparent calc(var(--col) / 2 + 0.5px),
     transparent var(--col)
   );
@@ -520,16 +520,16 @@ kbd {
 
 /* Past arrows keep their channel colour, softened; their text stays >= 4.5:1. */
 .seq__row.is-past .seq__msg {
-  color: color-mix(in srgb, var(--ch) 65%, var(--surface));
+  color: color-mix(in srgb, var(--ch) 82%, var(--surface));
 }
 
 .seq__row.is-past .seq__label,
 .seq__row.is-past .seq__note {
-  color: var(--text-2);
+  color: #c6c6cb;
 }
 
 .seq__row.is-past .seq__num {
-  color: color-mix(in srgb, var(--ch) 80%, var(--surface));
+  color: color-mix(in srgb, var(--ch) 95%, var(--surface));
 }
 
 /* The selected arrow: full colour, a heavier line and head, bold label, a wash of its channel colour. */
@@ -560,48 +560,48 @@ kbd {
   font-weight: 700;
 }
 
-.seq__row.is-current .seq__line {
-  height: 3px;
-}
-
-.seq__row.is-current .seq__line::after {
-  border-width: 7px;
-}
-
-.seq__row.is-current .seq__msg--ltr .seq__line::after {
-  border-left-width: 11px;
-  border-right-width: 0;
-}
-
-.seq__row.is-current .seq__msg--rtl .seq__line::after {
-  border-right-width: 11px;
-  border-left-width: 0;
-}
-
-.seq__row.is-current .seq__msg--self .seq__line {
-  height: 16px;
-  border-width: 3px;
-  border-left: 0;
-}
-
-.seq__row.is-current .seq__msg--self .seq__line::after {
-  border-right-width: 11px;
-  border-left-width: 0;
+.seq__row.is-current .seq__msg {
+  --w: 3px;
+  --head: 11px;
+  --head-h: 7px;
 }
 
 .seq__msg {
-  /* Start and end at lane centers: half a column of inset on each side of the spanned area. */
-  padding-inline: calc(100% / (2 * var(--span)));
+  /* Line weight and arrow head; heavier for the selected arrow and on wide screens. */
+  --w: 2px;
+  --head: 8px;
+  --head-h: 5px;
+  /* Centre of the arrow as a fraction of the row, from the lane numbers set by the renderer. */
+  --c: calc((var(--start) - 1 + var(--span) / 2) / var(--lanes));
+  display: block;
+  width: 100%;
   color: var(--ch);
 }
 
+/*
+ * The label takes the whole row and stays on one line. It is centred over the arrow inside a box
+ * that is symmetric around the arrow's centre and fits the row; a label longer than that box is
+ * kept inside the row edge nearer to the arrow (data-side) instead of being cut or wrapped.
+ */
 .seq__label {
-  display: block;
+  display: flex;
+  justify-content: safe center;
   margin-bottom: 4px;
-  text-align: center;
+  padding-left: calc(max(0, 2 * var(--c) - 1) * 100%);
+  padding-right: calc(max(0, 1 - 2 * var(--c)) * 100%);
   color: var(--text);
   line-height: 1.4;
-  overflow-wrap: anywhere;
+}
+
+.seq__msg[data-side='end'] .seq__label {
+  /* safe alignment falls back to the inline start edge; rtl makes that the right edge. */
+  direction: rtl;
+}
+
+.seq__text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
 }
 
 .seq__num {
@@ -613,11 +613,13 @@ kbd {
   color: var(--muted);
 }
 
-
+/* The line runs from the centre of the first lane to the centre of the last one. */
 .seq__line {
   display: block;
   position: relative;
-  height: 2px;
+  height: var(--w);
+  margin-left: calc((var(--start) - 0.5) / var(--lanes) * 100%);
+  margin-right: calc((var(--lanes) - var(--start) - var(--span) + 1.5) / var(--lanes) * 100%);
   border-radius: 1px;
   background: currentColor;
 }
@@ -626,37 +628,29 @@ kbd {
   content: '';
   position: absolute;
   top: 50%;
-  border: 5px solid transparent;
+  border: var(--head-h) solid transparent;
   transform: translateY(-50%);
 }
 
 .seq__msg--ltr .seq__line::after {
   right: -1px;
-  border-left: 8px solid currentColor;
+  border-left: var(--head) solid currentColor;
   border-right-width: 0;
 }
 
 .seq__msg--rtl .seq__line::after {
   left: -1px;
-  border-right: 8px solid currentColor;
+  border-right: var(--head) solid currentColor;
   border-left-width: 0;
 }
 
-.seq__msg--self {
-  padding-right: 0;
-}
-
-.seq__msg--self .seq__label {
-  padding-left: 40px;
-  text-align: left;
-}
-
+/* Self-message: the label is centred over its lane like any arrow; the loop hangs below it. */
 .seq__msg--self .seq__line {
   width: 28px;
   height: 16px;
-  margin-top: -16px;
+  margin-right: 0;
   background: none;
-  border: 2px solid currentColor;
+  border: var(--w) solid currentColor;
   border-left: 0;
   border-radius: 0 8px 8px 0;
 }
@@ -666,7 +660,7 @@ kbd {
   bottom: -1px;
   left: -1px;
   transform: translateY(50%);
-  border-right: 8px solid currentColor;
+  border-right: var(--head) solid currentColor;
   border-left-width: 0;
 }
 
@@ -693,7 +687,7 @@ kbd {
 .seq__row.is-past button.seq__msg {
   margin: 0;
   border: 0;
-  padding-block: 4px;
+  padding: 4px 0;
   border-radius: 8px;
 }
 
@@ -708,10 +702,31 @@ kbd {
 
 @media (min-width: 960px) {
   .seq {
+    font-size: 16px;
+  }
+  .seq__num {
     font-size: 14px;
   }
   .seq__row {
-    min-height: 64px;
+    min-height: 72px;
+  }
+  .seq__msg {
+    --w: 3px;
+    --head: 11px;
+    --head-h: 7px;
+  }
+  .seq__row.is-current .seq__msg {
+    --w: 4px;
+    --head: 14px;
+    --head-h: 9px;
+  }
+  .seq__msg--self .seq__line {
+    width: 32px;
+    height: 20px;
+  }
+  /* Lane headers keep their size; only the arrow labels grow. */
+  .seq__head {
+    font-size: 14px;
   }
 }
 
@@ -732,9 +747,6 @@ kbd {
   /* Lanes are ~70px wide here; long names must be allowed to break. */
   .seq__actor-name {
     word-break: normal;
-  }
-  .seq__msg--self .seq__label {
-    padding-left: 32px;
   }
 }
 
