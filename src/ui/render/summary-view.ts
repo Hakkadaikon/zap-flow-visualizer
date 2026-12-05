@@ -3,7 +3,11 @@ import { el } from '../dom';
 
 export function renderSummaryView(container: HTMLElement, summary: SummaryData): void {
   const chain = el('ol', 'summary__chain');
-  for (const label of summary.chainDiagramSteps) chain.append(el('li', undefined, label));
+  summary.chainDiagramSteps.forEach((label, i) => {
+    const li = el('li', undefined, label);
+    li.style.setProperty('--i', String(i)); // stagger index for the reveal animation
+    chain.append(li);
+  });
 
   const table = el('table', 'summary__table');
   const headRow = el('tr');
@@ -17,7 +21,7 @@ export function renderSummaryView(container: HTMLElement, summary: SummaryData):
   const tbody = el('tbody');
   for (const row of summary.verificationFailures) {
     const tr = el('tr');
-    tr.append(el('td', undefined, row.check), el('td', 'summary__basis', row.basis), el('td', undefined, row.meaning));
+    tr.append(el('td', 'summary__check', row.check), el('td', 'summary__basis', row.basis), el('td', undefined, row.meaning));
     // data-label feeds the stacked mobile layout, where thead is hidden.
     for (const [i, td] of [...tr.children].entries()) (td as HTMLElement).dataset.label = headRow.children[i].textContent!;
     tbody.append(tr);

@@ -14,6 +14,15 @@ describe('renderSummaryView', () => {
     expect(items).toEqual(SUMMARY.chainDiagramSteps);
   });
 
+  it('numbers chain steps for a staggered reveal', () => {
+    const items = [...container.querySelectorAll<HTMLElement>('ol.summary__chain li')];
+    expect(items.map((li) => li.style.getPropertyValue('--i'))).toEqual(SUMMARY.chainDiagramSteps.map((_, i) => String(i)));
+  });
+
+  it('marks the failed-check cell so it can carry a failure icon', () => {
+    for (const row of container.querySelectorAll('tbody tr')) expect(row.children[0].className).toBe('summary__check');
+  });
+
   it('renders the failure table with a caption and column headers', () => {
     expect(container.querySelector('table caption')).not.toBeNull();
     expect(container.querySelectorAll('thead th')).toHaveLength(3);

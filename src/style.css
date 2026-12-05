@@ -186,6 +186,12 @@ kbd {
   box-shadow: 0 0 0 2px rgb(247 147 26 / 0.35);
 }
 
+.seq__actor-icon {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
 .seq__actor-name {
   display: block;
   font-weight: 700;
@@ -310,6 +316,25 @@ kbd {
   border-left-width: 0;
 }
 
+/* The packet rests at the arrow head; with motion allowed it travels there from the tail. */
+.seq__packet {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 1.6em);
+  transform: translateY(-50%);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.seq__msg--rtl .seq__packet {
+  left: 0.6em;
+}
+
+.seq__msg--self .seq__packet {
+  left: 0.2rem;
+  font-size: 0.8rem;
+}
+
 .seq__note {
   grid-column: 1 / -1;
   margin: 0 0.5rem;
@@ -337,6 +362,34 @@ kbd {
   .seq__row.is-current .seq__label,
   .seq__row.is-current .seq__note {
     animation: rise 0.35s ease-out 0.15s both;
+  }
+  /* Starts after the line is drawn; only `from` is given so it ends at the resting head position. */
+  .seq__msg--ltr .seq__packet {
+    animation: travel-ltr 0.9s ease 0.4s both;
+  }
+  .seq__msg--rtl .seq__packet {
+    animation: travel-rtl 0.9s ease 0.4s both;
+  }
+  .seq__msg--self .seq__packet {
+    animation: spin 1.2s ease-in-out 0.3s 2;
+  }
+}
+
+@keyframes travel-ltr {
+  from {
+    left: 0;
+  }
+}
+
+@keyframes travel-rtl {
+  from {
+    left: calc(100% - 1em);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: translateY(-50%) rotate(360deg);
   }
 }
 
@@ -528,34 +581,172 @@ kbd {
   margin: 1rem 0 0.4rem;
 }
 
-.panel__summary {
+.bubble {
   margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.bubble__who {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.bubble__avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 1.1rem;
+}
+
+.bubble__text {
+  position: relative;
+  margin: 0 0 0 0.25rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+/* Tail pointing up at the avatar: outer triangle is the border, inner one the fill. */
+.bubble__text::before,
+.bubble__text::after {
+  content: '';
+  position: absolute;
+  left: 0.55rem;
+  border: 8px solid transparent;
+  border-top: 0;
+}
+
+.bubble__text::before {
+  top: -8px;
+  border-bottom-color: var(--border);
+}
+
+.bubble__text::after {
+  top: -6px;
+  border-bottom-color: var(--surface-2);
 }
 
 .panel__points {
+  list-style: none;
   margin: 0;
-  padding-left: 1.2rem;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
 }
 
-.panel details {
-  border-left: 3px solid var(--hairline);
-  padding: 0.1rem 0 0.1rem 0.75rem;
-  margin-bottom: 0.4rem;
+.panel__points li {
+  position: relative;
+  padding-left: 1.6rem;
 }
 
-.panel details[open] {
-  border-left-color: var(--accent);
-}
-
-.panel summary {
-  cursor: pointer;
+.panel__points li::before {
+  content: '✓';
+  content: '✓' / '';
+  position: absolute;
+  left: 0;
+  width: 1.2rem;
+  text-align: center;
   font-weight: 700;
+  color: var(--accent);
 }
 
-.panel details p {
-  margin: 0.25rem 0 0;
+/* Chips wrap in a row; an opened chip takes the full row so its explanation sits below. */
+.panel__terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.term[open] {
+  flex-basis: 100%;
+}
+
+.term summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.15rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.term summary::-webkit-details-marker {
+  display: none;
+}
+
+.term summary::after {
+  content: '+';
+  content: '+' / '';
+  color: var(--muted);
+}
+
+.term[open] summary {
+  border-color: var(--accent);
+}
+
+.term[open] summary::after {
+  content: '−';
+  content: '−' / '';
+}
+
+.term__new {
+  padding: 0 0.35em;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #1a1203;
+  font-size: 0.65rem;
+}
+
+.term p {
+  margin: 0.3rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--accent);
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.panel__data {
+  margin-top: 1rem;
+}
+
+.panel__data > summary {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    transform-origin: top left;
+    animation: bubble-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .panel__points li {
+    animation: rise 0.3s ease-out calc(0.2s + var(--i) * 120ms) both;
+  }
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
 }
 
 .panel__note {
@@ -596,9 +787,81 @@ kbd {
   margin: 1rem 0 0.5rem;
 }
 
+/* Numbered boxes joined by arrows; vertical on small screens. */
 .summary__chain {
+  list-style: none;
   margin: 0;
-  padding-left: 1.4rem;
+  padding: 0;
+  display: flex;
+  gap: 2rem;
+  counter-reset: chain;
+}
+
+.summary__chain li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  counter-increment: chain;
+}
+
+.summary__chain li::before {
+  content: counter(chain);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1a1203;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.summary__chain li:not(:last-child)::after {
+  content: '→';
+  content: '→' / '';
+  position: absolute;
+  top: 50%;
+  right: -1.6rem;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .summary__chain {
+    flex-direction: column;
+  }
+  .summary__chain li:not(:last-child)::after {
+    content: '↓';
+    content: '↓' / '';
+    top: auto;
+    right: auto;
+    bottom: -1.9rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .summary__chain li {
+    animation: rise 0.35s ease-out calc(var(--i) * 120ms) both;
+  }
+}
+
+.summary__check::before {
+  content: '✗ ';
+  content: '✗ ' / '';
+  font-weight: 700;
+  color: #ff8787;
 }
 
 .summary__table {
@@ -667,6 +930,11 @@ kbd {
     display: block;
     font-size: 0.75rem;
     color: var(--muted);
+  }
+  /* The label takes ::before here, so the failure mark joins it. */
+  .summary__table .summary__check::before {
+    content: '✗ ' attr(data-label);
+    content: '✗ ' attr(data-label) / attr(data-label);
   }
 }
 
