@@ -89,10 +89,6 @@ describe('SequencePlayer', () => {
     expect(new SequencePlayer(1).status).toBe('atEnd');
   });
 
-  it('exposes the total number of steps', () => {
-    expect(new SequencePlayer(11).totalSteps).toBe(11);
-  });
-
   it('unsubscribe stops further notifications', () => {
     const player = new SequencePlayer(3);
     const listener = vi.fn();

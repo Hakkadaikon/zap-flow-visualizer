@@ -11,10 +11,6 @@ export class SequencePlayer {
     this.#totalSteps = totalSteps;
   }
 
-  get totalSteps(): number {
-    return this.#totalSteps;
-  }
-
   get currentIndex(): number {
     return this.#currentIndex;
   }
