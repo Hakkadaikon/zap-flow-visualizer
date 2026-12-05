@@ -48,12 +48,18 @@ describe('renderSequenceDiagram', () => {
     expect(targets[3].classList.contains('seq__note')).toBe(true);
   });
 
+  it('numbers each arrow from its step id, so sub-steps read Step6-1', () => {
+    const sub: StepDefinition = { ...steps[1], id: 'step-6-1' };
+    renderSequenceDiagram(container, [steps[0], sub], 1);
+    expect([...container.querySelectorAll('.seq__num')].map((n) => n.textContent)).toEqual(['Step0', 'Step6-1']);
+  });
+
   it('draws a right-to-left arrow spanning from the sender lane to the relays lane', () => {
     renderSequenceDiagram(container, steps, 0);
     const msg = container.querySelector<HTMLElement>('.seq__msg')!;
-    expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '3' });
+    expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '4' });
     expect(msg.textContent).toContain('rtl');
-    expect(msg.style.gridColumn).toBe('1 / span 3');
+    expect(msg.style.gridColumn).toBe('1 / span 4');
   });
 
   it('describes each arrow for screen readers with actors and channel instead of an aria-label', () => {
@@ -75,19 +81,19 @@ describe('renderSequenceDiagram', () => {
     expect(container.querySelector('.sr-only')!.textContent).toBe(`送金者のアプリ → ウォレットサービス (${name})`);
   });
 
-  it('draws a left-to-right arrow between adjacent lanes', () => {
+  it('draws a left-to-right arrow across the forwarding-node lane', () => {
     renderSequenceDiagram(container, steps, 1);
     const msg = container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!;
-    expect(msg.dataset).toMatchObject({ direction: 'ltr', start: '1', span: '2' });
-    expect(msg.style.gridColumn).toBe('1 / span 2');
+    expect(msg.dataset).toMatchObject({ direction: 'ltr', start: '1', span: '3' });
+    expect(msg.style.gridColumn).toBe('1 / span 3');
   });
 
   it('draws internal processing as a self-message on one lane', () => {
     renderSequenceDiagram(container, steps, 2);
     const msg = container.querySelector<HTMLElement>('[data-step="step-2"] .seq__msg')!;
-    expect(msg.dataset).toMatchObject({ direction: 'self', start: '2', span: '1' });
+    expect(msg.dataset).toMatchObject({ direction: 'self', start: '3', span: '1' });
     // The label of a self-message borrows the lanes up to the right edge.
-    expect(msg.style.gridColumn).toBe('2 / span 3');
+    expect(msg.style.gridColumn).toBe('3 / span 3');
   });
 
   it('renders a note instead of an arrow for a step without interaction', () => {

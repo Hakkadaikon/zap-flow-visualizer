@@ -23,11 +23,12 @@ describe('startApp', () => {
 describe('index.html', () => {
   const root = () => loadIndexBody();
 
-  it('states the real number of steps and of exchanges between different actors', () => {
-    const exchanges = STEPS.filter((s) => s.interaction && s.interaction.from !== s.interaction.to).length;
-    expect(root().querySelector('.intro')!.textContent).toContain(
-      `${STEPS.length - 1}の手順(うち4者のあいだのやり取りは${exchanges}回)`,
-    );
+  it('states the real number of steps and of Step6 sub-steps', () => {
+    const top = new Set(STEPS.map((s) => s.id.split('-')[1])).size;
+    const subs = STEPS.filter((s) => s.id.startsWith('step-6-')).length;
+    const intro = root().querySelector('.intro')!.textContent!;
+    expect(intro).toContain(`Step0〜Step${top - 2} の${top - 1}の手順`);
+    expect(intro).toContain(`Step6-1〜Step6-${subs}`);
   });
 
   it('keeps the controls above the diagram so they do not drift as rows accumulate', () => {

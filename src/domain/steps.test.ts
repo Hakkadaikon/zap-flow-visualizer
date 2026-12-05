@@ -3,15 +3,24 @@ import { STEPS, SUMMARY, firstMentions, type StepDefinition } from './steps';
 import { TERMS } from './terms';
 import { ACTORS, LANE_ORDER } from './actors';
 
+const byId = (id: string) => STEPS.find((s) => s.id === id)!;
+
 describe('STEPS', () => {
-  it('has exactly 11 steps (Step0 through Step10)', () => {
-    expect(STEPS).toHaveLength(11);
+  it('keeps the Gist numbering Step0..Step10, splitting the Lightning payment (Step6) into Step6-1..Step6-6', () => {
+    expect(STEPS.map((s) => s.id)).toEqual([
+      ...[0, 1, 2, 3, 4, 5].map((n) => `step-${n}`),
+      ...[1, 2, 3, 4, 5, 6].map((n) => `step-6-${n}`),
+      ...[7, 8, 9, 10].map((n) => `step-${n}`),
+    ]);
   });
 
-  it('is ordered: the step at index i is Step i', () => {
-    STEPS.forEach((step, i) => {
-      expect(step.id).toBe(`step-${i}`);
-    });
+  it('sends the HTLC through the forwarding-node lane and the preimage back the same way (BOLT #2)', () => {
+    const hops = STEPS.filter((s) => s.interaction?.channel === 'lightning').map((s) => [s.interaction!.from, s.interaction!.to]);
+    expect(hops).toEqual([['sender', 'hops'], ['hops', 'wos'], ['wos', 'hops'], ['hops', 'sender']]);
+  });
+
+  it('does not claim to know the route the recorded Zap actually took', () => {
+    expect(byId('step-6-2').points!.join('\n')).toContain('記録されたデータには含まれていない');
   });
 
   it('every step has a title without a step-number prefix (the UI adds the number)', () => {
@@ -48,7 +57,9 @@ describe('STEPS', () => {
   it('tags each interaction with the channel it travels over', () => {
     const channels = STEPS.map((s) => s.interaction?.channel);
     expect(channels).toEqual([
-      'nostr', 'http', 'local', 'http', 'local', 'http', 'lightning', 'local', 'nostr', 'nostr', undefined,
+      'nostr', 'http', 'local', 'http', 'local', 'http',
+      'local', 'local', 'lightning', 'lightning', 'lightning', 'lightning',
+      'local', 'nostr', 'nostr', undefined,
     ]);
   });
 
@@ -59,46 +70,46 @@ describe('STEPS', () => {
   });
 
   it('shows receipt verification by any viewer, not only the sender', () => {
-    expect(STEPS[9].interaction).toMatchObject({ from: 'relays', to: 'viewer' });
+    expect(byId('step-9').interaction).toMatchObject({ from: 'relays', to: 'viewer' });
   });
 
   it('explains that amounts are in millisats', () => {
-    expect(STEPS[2].termRefs).toContain('msat');
-    expect(STEPS[2].plainSummary).toContain('10 sat');
+    expect(byId('step-2').termRefs).toContain('msat');
+    expect(byId('step-2').plainSummary).toContain('10 sat');
   });
 
   it('lists the NIP-57 Appendix D checks the wallet service performs', () => {
-    const checks = STEPS[4].points!.join('\n');
+    const checks = byId('step-4').points!.join('\n');
     for (const fragment of ['署名', 'p タグ', 'e タグ', 'relays', 'amount', 'a タグ', 'P タグ', 'minSendable']) {
       expect(checks).toContain(fragment);
     }
   });
 
   it('introduces only the essentials at Step0 and kind / Nostr event at Step2', () => {
-    expect(STEPS[0].termRefs).toEqual(['zap', 'relay', 'lud16']);
-    expect(STEPS[2].termRefs).toEqual(expect.arrayContaining(['kind', 'nostr-event']));
+    expect(byId('step-0').termRefs).toEqual(['zap', 'relay', 'lud16']);
+    expect(byId('step-2').termRefs).toEqual(expect.arrayContaining(['kind', 'nostr-event']));
     const mentions = firstMentions(STEPS);
     expect(mentions.get('kind')).toBe(2);
     expect(mentions.get('nostr-event')).toBe(2);
   });
 
   it('does not claim the Zap button appears only when lud16 exists', () => {
-    expect(STEPS[0].plainSummary).toContain('lud16 (か lud06) があるときに Zap ボタンを出せる');
+    expect(byId('step-0').plainSummary).toContain('lud16 (か lud06) があるときに Zap ボタンを出せる');
   });
 
   it('describes lnurl as a callback query parameter absent from the recorded request', () => {
-    const lnurl = STEPS[3].points!.find((p) => p.startsWith('lnurl'))!;
+    const lnurl = byId('step-3').points!.find((p) => p.startsWith('lnurl'))!;
     expect(lnurl).toContain('クエリパラメータ');
     expect(lnurl).not.toMatch(/任意|推奨/);
   });
 
   it('rejects the request when any MUST check fails, not any check', () => {
-    expect(STEPS[4].plainSummary).toContain('MUST の項目がひとつでも通らなければ');
+    expect(byId('step-4').plainSummary).toContain('MUST の項目がひとつでも通らなければ');
   });
 
   it('explains where the viewer gets nostrPubkey and that the amount check is conditional', () => {
-    expect(STEPS[9].plainSummary).toMatch(/lud16[\s\S]*nostrPubkey/);
-    expect(STEPS[9].points).toContain('amount タグがあれば、インボイス (bolt11) の金額と一致するか (MUST)');
+    expect(byId('step-9').plainSummary).toMatch(/lud16[\s\S]*nostrPubkey/);
+    expect(byId('step-9').points).toContain('amount タグがあれば、インボイス (bolt11) の金額と一致するか (MUST)');
   });
 
   it('titles the closing step as a summary', () => {
@@ -109,6 +120,10 @@ describe('STEPS', () => {
 describe('ACTORS', () => {
   it('lays out exactly the known actors, each once', () => {
     expect([...LANE_ORDER].sort()).toEqual(Object.keys(ACTORS).sort());
+  });
+
+  it('puts the forwarding nodes between the payer and the wallet service', () => {
+    expect(LANE_ORDER).toEqual(['sender', 'hops', 'wos', 'relays', 'viewer']);
   });
 
   it('names the viewer lane by what it does', () => {

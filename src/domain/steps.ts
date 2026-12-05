@@ -39,6 +39,8 @@ const RECIPIENT_PUBKEY = '101b30ee88c27a13de68bf7c8c06368ea3e3e837641595c1867567
 const TARGET_EVENT_ID = 'ba071c6f0167580f62aef79d7cdb626f696fc910d81bcc4c3d961911c279c0a4';
 const WOS_NOSTR_PUBKEY = 'be1d89794bf92de5dd64c1e60f6a2c70c140abac9932418fee30c5c637fe9479';
 const CALLBACK = 'https://livingroomofsatoshi.com/api/v1/lnurl/payreq/353f578e-8a2a-4fd5-a097-c67946c1ab90';
+// payment_hash (p) decoded from BOLT11 below; it is the same on every HTLC of the payment.
+const PAYMENT_HASH = '1968bed82478a27478f72b319b27ddb8a45ef5bdd0ed2bd7a9edb7834d10f5d2';
 const BOLT11 =
   'lnbc100n1p5lrzp9pp5r95takpy0z38g78h9vcekf7ahzj9aada6rkjh4afakmcxngs7hfqhp5k5cltmcjthe6jp5ngx6x9cngg7446atcxzg0gd6v7p27symdlfrqcqzzsxqyz5vqsp5lzfe8rcst33d4eg6upa2prpuedtnrpheevmx3zvppjzhcx8fadus9qxpqysgq0yu9wvqfkqwpmzxtg08v2jjl0nlc0mn80nnf5thmu8673pglfsnqprwg9zngd8r9mdmak79ruqk22aj7n3cskduyredqczm6k6tfj8cqkg9r5r';
 
@@ -164,12 +166,117 @@ export const STEPS: StepDefinition[] = [
     termRefs: ['bolt11', 'description-hash'],
   },
   {
-    id: 'step-6',
-    title: 'Lightning Network で支払う',
-    interaction: { from: 'sender', to: 'wos', label: '⚡ 10 sat を支払う', channel: 'lightning' },
+    id: 'step-6-1',
+    title: 'インボイスの中身を読み取る',
+    interaction: { from: 'sender', to: 'sender', label: 'BOLT11 インボイスを読み取る', channel: 'local' },
     plainSummary:
-      '送金者のアプリ (または連携するウォレット) が、インボイスを Lightning Network で支払う。この矢印だけがビットコインの送金で、途中でいくつかのノードを経由することもある。支払いが終わると、支払った側は preimage という値を受け取る (支払いが済んだことを示す値。この先の手順では使わない)。',
-    termRefs: ['lightning', 'bolt11'],
+      'ここから Step6-6 までが、Lightning Network での支払い。支払うのは送金者のアプリか、アプリと連携するウォレットで、まず Step5 で受け取ったインボイスを読み取る。インボイスには金額、payment_hash、期限などが入っている。このインボイスには受け取るノードの公開鍵 (n フィールド) が書かれていないので、インボイスの署名から公開鍵を計算して求める。',
+    points: [
+      '金額: lnbc100n の 100n は 100 × 0.000000001 BTC = 10 sat',
+      'p (payment_hash): この値の元になった preimage を手に入れることが、支払いが済んだ証拠になる',
+      'h (description_hash): Zap Request の JSON 文字列の SHA256 (Step5)',
+      's (payment_secret): 中継ノードが受取人を探る行為 (probing) を防ぐための値',
+      'x (期限): 86400 秒 = 24 時間。期限を過ぎたら支払いを試みない (SHOULD NOT)',
+      'c (min_final_cltv_expiry_delta): 80。最後の HTLC の期限を、少なくとも何ブロック先にするか',
+    ],
+    payload: {
+      amount: '100n (10 sat)',
+      timestamp: 1777436709,
+      p: PAYMENT_HASH,
+      h: 'b531f5ef125df3a9069341b462e26847ab5d75783090f4374cf055e8136dfa46',
+      s: 'f893938f105c62dae51ae07aa08c3ccb573186f9cb366889810c857c18e9eb79',
+      x: 86400,
+      c: 80,
+    },
+    termRefs: ['lightning', 'bolt11', 'preimage'],
+  },
+  {
+    id: 'step-6-2',
+    title: '経路を選び、オニオンを作る',
+    interaction: { from: 'sender', to: 'sender', label: '経路を選び、オニオンを作る', channel: 'local' },
+    plainSummary:
+      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、ネットワークのつながりを手元に持っている。支払う側はそこから、受け取るノードまでチャネルがつながる経路を選ぶ。次に、経路上の各ノードへの指示 (次に渡す相手、金額、期限) を暗号化して、1つのオニオンにまとめる。',
+    points: [
+      '中継ノードの手数料は、そのノードが channel_update で公開した fee_base_msat と fee_proportional_millionths で決まる',
+      '最初に送る金額は、受取人に届ける 10 sat に経路上の手数料を足した額になる',
+      'この Zap が実際にどの経路を通ったかは、記録されたデータには含まれていない',
+    ],
+    termRefs: ['channel', 'onion'],
+  },
+  {
+    id: 'step-6-3',
+    title: 'となりのノードに HTLC を送る',
+    interaction: { from: 'sender', to: 'hops', label: 'update_add_htlc (10 sat + 手数料)', channel: 'lightning' },
+    plainSummary:
+      '支払う側のノードは、チャネルでつながったとなりのノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて commitment_signed と revoke_and_ack をやり取りし、2者がこの HTLC を含む新しい残高の配分に署名する。',
+    points: [
+      'amount_msat: 受取人に届ける 10000 msat に、経路上の手数料を足した値',
+      'payment_hash: インボイスの p と同じ値。経路上のどのチャネルでも同じ値を使う',
+      'cltv_expiry: この HTLC の期限 (ブロックの高さ)',
+      'onion_routing_packet: Step6-2 で作った 1366 バイトのオニオン',
+    ],
+    payload: {
+      type: 'update_add_htlc',
+      channel_id: '…',
+      id: '…',
+      amount_msat: '10000 + 経路上の手数料',
+      payment_hash: PAYMENT_HASH,
+      cltv_expiry: '…',
+      onion_routing_packet: '(1366 バイト)',
+    },
+    termRefs: ['htlc'],
+  },
+  {
+    id: 'step-6-4',
+    title: '中継ノードが HTLC を次へ渡す',
+    interaction: { from: 'hops', to: 'wos', label: 'update_add_htlc (10 sat)', channel: 'lightning' },
+    plainSummary:
+      '中継ノードは、オニオンの自分宛ての部分を復号して、次に渡す相手と金額を知る。受け取った HTLC が取り消せない状態になってから、次のノードに新しい HTLC を送る。送る金額は手数料の分だけ少なく、その差が中継ノードの手数料になる。中継ノードに分かるのは前後のノードだけで、経路のほかのノードや経路の長さは分からない。',
+    points: [
+      '受け取った HTLC が取り消せない状態 (irrevocably committed) になるまで、次の HTLC を送ってはいけない (MUST NOT)',
+      '中継ノードは 0 台のこともあれば、何台も続くこともある。図ではまとめて1つのレーンにしている',
+      '最後のノード (ウォレットサービス) に届く金額は、インボイスの 10 sat',
+    ],
+    payload: {
+      type: 'update_add_htlc',
+      channel_id: '…',
+      id: '…',
+      amount_msat: 10000,
+      payment_hash: PAYMENT_HASH,
+      cltv_expiry: '…',
+      onion_routing_packet: '(1366 バイト)',
+    },
+  },
+  {
+    id: 'step-6-5',
+    title: 'ウォレットサービスが preimage を返す',
+    interaction: { from: 'wos', to: 'hops', label: 'update_fulfill_htlc (preimage)', channel: 'lightning' },
+    plainSummary:
+      'HTLC を受け取ったウォレットサービスは、自分が発行したインボイスへの支払いかを確かめる。確かめられたら、インボイスを作ったときから自分だけが知っている preimage を update_fulfill_htlc で返し、HTLC の金額を受け取る。',
+    points: [
+      'payment_hash が、自分の発行したインボイスの p と一致する',
+      'payment_secret が、インボイスの s と一致する',
+      '受け取った金額が、インボイスの金額 (10 sat) 以上',
+      'HTLC の期限が近すぎない',
+    ],
+    payload: {
+      type: 'update_fulfill_htlc',
+      channel_id: '…',
+      id: '…',
+      payment_preimage: '(32 バイト。この Zap の記録には含まれていない)',
+    },
+  },
+  {
+    id: 'step-6-6',
+    title: 'preimage が支払う側まで戻る',
+    interaction: { from: 'hops', to: 'sender', label: 'update_fulfill_htlc (preimage)', channel: 'lightning' },
+    plainSummary:
+      '中継ノードは、受け取った preimage を SHA256 にかけて payment_hash と一致することを確かめ、同じ preimage を前のノードに返す。preimage が支払う側まで戻ると、経路上のすべてのチャネルで HTLC が確定し、支払いが終わる。支払う側が受け取った preimage が、支払いが済んだ証拠になる。',
+    points: [
+      'SHA256(preimage) が payment_hash と一致しなければ、受け取ったノードは接続を切るか、チャネルを閉じる (MUST)',
+      '中継ノードは、次のノードに払った金額を、同じ preimage を示して前のノードから受け取る',
+      'preimage は支払う側の手元に残る。この先の Nostr の手順では使わない',
+    ],
   },
   {
     id: 'step-7',

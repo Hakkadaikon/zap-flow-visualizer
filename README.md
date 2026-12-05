@@ -6,18 +6,18 @@ Nostr の Zap（NIP-57 Lightning Zaps）で何が起きているかを、動く�
 
 ## 題材と根拠
 
-題材は作者の [Gist](https://gist.github.com/Hakkadaikon/dbf2e2c380b2203d5d541f57df83f66e) です。wss://yabu.me で観測した実際の Zap（10 sat、Wallet of Satoshi 宛て）のイベントを、Step0〜Step10 に分けて解説しています。
+題材は作者の [Gist](https://gist.github.com/Hakkadaikon/dbf2e2c380b2203d5d541f57df83f66e) です。wss://yabu.me で観測した実際の Zap（10 sat、Wallet of Satoshi 宛て）のイベントを、Step0〜Step10 に分けて解説しています。Step6 の Lightning での支払いは、BOLT の仕様をもとに Step6-1〜Step6-6 に分けています（どの経路を通ったかは記録に無いため、メッセージの形だけを示します）。
 
 解説の根拠にしているのは、次の公式仕様だけです。
 
 - [NIP-01](https://github.com/nostr-protocol/nips/blob/master/01.md)
 - [NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md)
 - LNURL の [LUD-06 / LUD-12 / LUD-16](https://github.com/lnurl/luds)
-- [BOLT11](https://github.com/lightning/bolts)
+- [BOLT #0 / #2 / #4 / #7 / #11](https://github.com/lightning/bolts)
 
 ## 見られるもの
 
-- 4者のレーン: 送金者のアプリ、ウォレットサービス、Nostr リレー、Zap を表示するアプリを左から並べています。
+- 5者のレーン: 送金者のアプリ、中継ノード、ウォレットサービス、Nostr リレー、Zap を表示するアプリを左から並べています。
 - 矢印の色: 通信の種類を色で分けています。種類は Nostr（リレーとの WebSocket）、HTTP（LNURL の API）、Lightning（支払い）、内部処理（通信なし）の4つです。
 - 手順ごとの説明: 各手順で、平易な説明、要点、用語の解説、実際のイベントのデータを表示します。用語の解説は、その用語が最初に出た手順でだけ開いた状態にしています。
 - まとめ: 最後の手順で、署名とハッシュのつながりで改ざんをどう見抜くかと、検証に失敗したときに何が分かるか（検証失敗パターン）を表で示します。すべてのチェックを通っても Zap Receipt（kind:9735）は支払いの証明にならない点も扱っています（NIP-57 Appendix E）。

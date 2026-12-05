@@ -7,6 +7,10 @@ export type TermId =
   | 'msat'
   | 'lightning'
   | 'bolt11'
+  | 'channel'
+  | 'onion'
+  | 'htlc'
+  | 'preimage'
   | 'description-hash'
   | 'zap-request'
   | 'zap-receipt'
@@ -18,7 +22,7 @@ export interface Term {
   explanation: string;
 }
 
-// Sources: NIP-01 / NIP-57 (nostr-protocol/nips), LUD-06 / LUD-16 (lnurl/luds), BOLT11 (lightning/bolts).
+// Sources: NIP-01 / NIP-57 (nostr-protocol/nips), LUD-06 / LUD-16 (lnurl/luds), BOLT #0 / #2 / #4 / #7 / #11 (lightning/bolts).
 export const TERMS: Record<TermId, Term> = {
   zap: {
     label: 'Zap',
@@ -64,6 +68,26 @@ export const TERMS: Record<TermId, Term> = {
     label: 'Lightning Network',
     explanation:
       'ビットコインの支払いを、1回ごとにブロックチェーンへ記録せずに素早く行うための仕組み。仕様は BOLT (Basis of Lightning Technology) で決められている。',
+  },
+  channel: {
+    label: 'チャネル',
+    explanation:
+      '2つの Lightning ノードのあいだで開く支払い用のつながり。2者で管理するビットコインをブロックチェーンに1回記録しておき、その後は2者が署名した最新の残高の配分 (commitment transaction) を更新して支払う。更新のたびにはブロックチェーンへ記録しない (BOLT #0, #2)。',
+  },
+  onion: {
+    label: 'オニオン (onion_routing_packet)',
+    explanation:
+      '経路上の各ノードへの指示 (次に渡す相手、渡す金額、期限) を、ノードごとの鍵で重ねて暗号化した 1366 バイトのデータ。各ノードは自分宛ての部分だけを復号できる。中継ノードに分かるのは前後のノードだけで、経路のほかのノードや、経路の長さ、自分が何番目かは分からない (BOLT #4)。',
+  },
+  htlc: {
+    label: 'HTLC',
+    explanation:
+      'Hashed Time Locked Contract。チャネルでつながった2者のあいだの条件つきの支払い。受け取る側は、payment_hash の元になった preimage を示せば受け取れる。期限 (cltv_expiry) までに示されなければ、送った側が取り戻せる (BOLT #0)。',
+  },
+  preimage: {
+    label: 'preimage (payment_preimage)',
+    explanation:
+      'SHA256 にかけると payment_hash になる 32 バイトの値。インボイスを発行した受取人だけが最初から知っている。支払いが済むと支払った側に届き、支払いが済んだ証拠になる (BOLT #0, #11)。',
   },
   bolt11: {
     label: 'BOLT11 インボイス',
