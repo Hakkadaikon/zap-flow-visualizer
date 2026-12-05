@@ -5,6 +5,7 @@ import { renderStepPanel } from './render/step-panel';
 import { renderProgressDots } from './render/progress-dots';
 import { renderSummaryView } from './render/summary-view';
 import { requireElement, stepLabel } from './dom';
+import { revealCurrentRow } from './reveal-row';
 
 export function initObserver(
   root: HTMLElement,
@@ -52,6 +53,6 @@ export function initObserver(
     render(index, playerStatus);
     // Changes only fire on a real move, so atEnd here means arrival; smoothness comes from CSS.
     if (playerStatus === 'atEnd') summaryEl.scrollIntoView({ block: 'start' });
-    else requireElement(diagram, '.seq__row.is-current').scrollIntoView({ block: 'nearest' });
+    else revealCurrentRow(root);
   });
 }

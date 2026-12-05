@@ -46,7 +46,8 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html,
+  .diagram {
     scroll-behavior: smooth;
   }
 }
@@ -500,16 +501,23 @@ kbd {
 @media (min-height: 480px) {
   .seq__head {
     position: sticky;
-    top: var(--controls-h, 0px);
+    top: 0;
     z-index: 5;
     padding-bottom: 8px;
     background: var(--surface);
   }
 }
 
-@media (min-height: 480px) and (max-width: 560px) {
-  .seq__head {
-    top: 0;
+/*
+ * Wide screens: the diagram scrolls inside its own box, sized to fit under the sticky controls
+ * bar, so "next" moves the diagram and never the page or the button under the pointer. The
+ * current row is brought into view by revealCurrentRow.
+ */
+@media (min-width: 561px) and (min-height: 480px) {
+  .diagram {
+    height: calc(100dvh - var(--controls-h, 57px) - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 

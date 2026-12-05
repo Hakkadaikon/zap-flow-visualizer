@@ -1,6 +1,6 @@
 import { requireElement } from './dom';
 
-// The diagram header sticks under the sticky controls bar, and the row scrolled to must clear both.
+// The diagram box is sized to fit under the sticky controls bar, and the row scrolled to must clear the sticky header.
 // Their heights change with width (the dots wrap), zoom and the header re-rendering each step,
 // so the live values are published as CSS variables instead of being hard-coded in CSS.
 export function trackStickyHeights(root: HTMLElement): void {
