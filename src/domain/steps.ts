@@ -74,10 +74,10 @@ export const STEPS: StepDefinition[] = [
     title: '受取人のプロフィールを取得',
     interaction: { from: 'relays', to: 'sender', label: 'プロフィール (kind:0) を受け取る', channel: 'nostr' },
     plainSummary:
-      'Zap を送りたい相手のプロフィールを、送金者のアプリがリレーから読み込む。プロフィールには「どこに払えばいいか」を示す支払い先 (lud16 の Lightning Address か、lud06 の LNURL) が書いてあり、これがあればアプリは Zap ボタンを表示できる。',
+      'Zap を送りたい相手のプロフィールを、送金者のアプリがリレーから読み込む。プロフィールには「どこに払えばいいか」を示す支払い先 (lud16 の Lightning Address か、lud06 の LNURL) が書いてある。多くのアプリは、lud16 (か lud06) があるときに Zap ボタンを出す。',
     points: ['kind:0 の content (JSON 文字列) をパースする', 'lud16 か lud06 を取り出す。どちらも無ければ Zap できない'],
     payload: { kind: 0, pubkey: RECIPIENT_PUBKEY, content: { lud16: 'hakkadaikon@walletofsatoshi.com', '…': '(名前などは省略)' } },
-    termRefs: ['zap', 'nostr-event', 'kind', 'relay', 'lud16'],
+    termRefs: ['zap', 'relay', 'lud16'],
   },
   {
     id: 'step-1',
@@ -114,7 +114,7 @@ export const STEPS: StepDefinition[] = [
     plainSummary:
       '送金者のアプリが「誰に (p)・いくら (amount)・どの投稿に (e)・受領書をどのリレーに出してほしいか (relays)」を書いた依頼書を作り、送金者の秘密鍵で署名する。amount の "10000" はミリサトシなので 10 sat。コメントは content に入る。この依頼書はリレーには公開しない。',
     payload: ZAP_REQUEST,
-    termRefs: ['zap-request', 'msat', 'signature'],
+    termRefs: ['zap-request', 'nostr-event', 'kind', 'msat', 'signature'],
   },
   {
     id: 'step-3',
@@ -125,7 +125,7 @@ export const STEPS: StepDefinition[] = [
     points: [
       'amount: 依頼書の amount タグと同じ値 (msat)',
       'nostr: 依頼書の JSON 文字列を URL エンコードしたもの',
-      'lnurl: 受取人の LNURL (推奨だが任意。今回の実データには無い)',
+      'lnurl: 受取人の LNURL を入れるクエリパラメータ (NIP-57 Appendix B)。今回記録されたリクエストには無い',
       'comment: LNURL 側のコメント欄 (LUD-12)。NIP-57 のコメントは依頼書の content にある',
     ],
     payload: {
@@ -140,7 +140,7 @@ export const STEPS: StepDefinition[] = [
     title: 'ウォレットサービスが依頼書を検証',
     interaction: { from: 'wos', to: 'wos', label: '依頼書をチェック', channel: 'local' },
     plainSummary:
-      'ウォレットサービスのサーバーが、届いた依頼書を項目ごとに確かめる。ひとつでも通らなければ請求書は発行せず、エラーを返す。',
+      'ウォレットサービスのサーバーが、届いた依頼書を項目ごとに確かめる。MUST の項目がひとつでも通らなければ請求書は発行せず、エラーを返す。',
     points: [
       '署名が正しい (MUST)',
       'タグがある (MUST)',
@@ -205,10 +205,10 @@ export const STEPS: StepDefinition[] = [
     title: '受け取ったアプリが受領書を検証',
     interaction: { from: 'relays', to: 'viewer', label: '受領書を受け取って検証', channel: 'nostr' },
     plainSummary:
-      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が受領書を受け取り、表示する前に確かめる。署名した鍵が受取人のウォレットサービスの nostrPubkey と一致し、請求書の金額が依頼書の amount と一致すれば「⚡10 sat」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない受領書」であることまでで、本当に支払われたかはサービスを信じるしかない。',
+      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が受領書を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 から LNURL のエンドポイントに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、依頼書に amount タグがあるなら請求書の金額もそれと一致したとき、「⚡10 sat」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない受領書」であることまでで、本当に支払われたかはサービスを信じるしかない。',
     points: [
       '受領書の pubkey = 受取人の LNURL サーバーの nostrPubkey (MUST)',
-      'bolt11 の金額 = 依頼書の amount タグ (MUST)',
+      'amount タグがあれば、invoice の金額と一致するか (MUST)',
       '依頼書の lnurl タグがあれば、受取人の LNURL と同じ (SHOULD)',
       'SHA256(description) = bolt11 の description_hash (SHOULD)',
     ],
@@ -216,7 +216,7 @@ export const STEPS: StepDefinition[] = [
   },
   {
     id: 'step-10',
-    title: 'まとめ — 検証に失敗したら何が分かるか',
+    title: 'まとめ: 検証に失敗したら何が分かるか',
     plainSummary:
       'ここまでの流れで、依頼書・請求書・受領書が鎖のようにつながっている。下のまとめで、そのつながりと、検証が失敗したときに何が起きているかを確認しよう。',
     termRefs: ['description-hash', 'zap-receipt'],
@@ -243,7 +243,7 @@ export const SUMMARY: SummaryData = {
       meaning: '受取人のウォレットサービスではない誰かが作った、偽の受領書。',
     },
     {
-      check: 'bolt11 の金額 ≠ 依頼書の amount タグ',
+      check: 'amount タグがあれば: bolt11 の金額 ≠ 依頼書の amount タグ',
       basis: 'NIP-57 必須 (MUST)',
       meaning: 'ウォレットサービスが、依頼と違う金額の請求書を出している (不具合か不正)。',
     },

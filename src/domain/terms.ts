@@ -70,12 +70,12 @@ export const TERMS: Record<TermId, Term> = {
       '請求書に埋め込む、ある文字列の SHA256 ハッシュ。Zap では依頼書 (kind:9734) の JSON 文字列そのもののハッシュになる。1文字でも違えば値が変わるので、後から依頼書の差し替えを見抜ける。',
   },
   'zap-request': {
-    label: 'Zap Request (kind:9734)',
+    label: '依頼書 = Zap Request (kind:9734)',
     explanation:
       '送金者が「誰に・いくら・どの投稿に」を書いて自分の秘密鍵で署名した依頼書。リレーには公開せず、受取人のウォレットサービスにだけ送る。',
   },
   'zap-receipt': {
-    label: 'Zap Receipt (kind:9735)',
+    label: '受領書 = Zap Receipt (kind:9735)',
     explanation:
       '受取人のウォレットサービスが「支払われた」と記録して自分の鍵で署名し、リレーに公開するイベント。支払いの証明ではない。分かるのは、そのサービスが支払われたと主張していることだけで、信じるかどうかはサービスへの信頼次第 (NIP-57 Appendix E)。',
   },

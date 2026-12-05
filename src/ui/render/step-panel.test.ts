@@ -21,6 +21,14 @@ describe('renderStepPanel', () => {
   it('renders points as a list when present', () => {
     renderStepPanel(container, { ...base, points: ['一', '二'] }, 3, new Map());
     expect(container.querySelectorAll('.panel__points li')).toHaveLength(2);
+    expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['ポイント']);
+  });
+
+  it('renders no points or terms sections for empty arrays', () => {
+    renderStepPanel(container, { ...base, points: [], termRefs: [] }, 3, new Map());
+    expect(container.querySelector('h3')).toBeNull();
+    expect(container.querySelector('.panel__points')).toBeNull();
+    expect(container.querySelector('.panel__terms')).toBeNull();
   });
 
   it('renders term label and explanation, expanded only where the term is first mentioned', () => {
@@ -32,6 +40,7 @@ describe('renderStepPanel', () => {
     expect(details[1].open).toBe(false);
     expect(details[0].textContent).toContain(TERMS.kind.label);
     expect(details[0].textContent).toContain(TERMS.kind.explanation);
+    expect(container.querySelector('h3')!.textContent).toBe('用語');
   });
 
   it('renders payload JSON under a heading in a keyboard-scrollable block', () => {
@@ -39,6 +48,10 @@ describe('renderStepPanel', () => {
     const pre = container.querySelector('pre')!;
     expect(pre.textContent).toContain('"amount": "10000"');
     expect(pre.tabIndex).toBe(0);
+    expect(pre.getAttribute('role')).toBe('region');
+    expect(pre.getAttribute('aria-label')).toBe('Step3 の実際のデータ');
+    expect(container.querySelector('.panel__data h3')!.textContent).toBe('実際のデータ');
+    expect(container.querySelector('.panel__note')!.textContent).toBe('Gist に記録された実際の Zap のデータ (長い値は一部省略)');
   });
 
   it('omits the payload section when the step has no payload', () => {

@@ -34,10 +34,11 @@ export function renderStepPanel(
     const data = el('section', 'panel__data');
     const pre = el('pre', undefined, JSON.stringify(step.payload, null, 2));
     pre.tabIndex = 0;
+    pre.setAttribute('role', 'region');
     pre.setAttribute('aria-label', `${stepLabel(index)} の実際のデータ`);
     data.append(
       el('h3', undefined, '実際のデータ'),
-      el('p', 'panel__note', 'wss://yabu.me で観測された実際の Zap から (長い値は一部省略)'),
+      el('p', 'panel__note', 'Gist に記録された実際の Zap のデータ (長い値は一部省略)'),
       pre,
     );
     nodes.push(data);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { STEPS, SUMMARY, firstMentions, type StepDefinition } from './steps';
 import { TERMS } from './terms';
-import { ACTORS } from './actors';
+import { ACTORS, LANE_ORDER } from './actors';
 
 describe('STEPS', () => {
   it('has exactly 11 steps (Step0 through Step10)', () => {
@@ -73,9 +73,55 @@ describe('STEPS', () => {
       expect(checks).toContain(fragment);
     }
   });
+
+  it('introduces only the essentials at Step0 and kind / Nostr event at Step2', () => {
+    expect(STEPS[0].termRefs).toEqual(['zap', 'relay', 'lud16']);
+    expect(STEPS[2].termRefs).toEqual(expect.arrayContaining(['kind', 'nostr-event']));
+    const mentions = firstMentions(STEPS);
+    expect(mentions.get('kind')).toBe(2);
+    expect(mentions.get('nostr-event')).toBe(2);
+  });
+
+  it('does not claim the Zap button appears only when lud16 exists', () => {
+    expect(STEPS[0].plainSummary).toContain('多くのアプリは、lud16');
+  });
+
+  it('describes lnurl as a callback query parameter absent from the recorded request', () => {
+    const lnurl = STEPS[3].points!.find((p) => p.startsWith('lnurl'))!;
+    expect(lnurl).toContain('クエリパラメータ');
+    expect(lnurl).not.toMatch(/任意|推奨/);
+  });
+
+  it('rejects the request when any MUST check fails, not any check', () => {
+    expect(STEPS[4].plainSummary).toContain('MUST の項目がひとつでも通らなければ');
+  });
+
+  it('explains where the viewer gets nostrPubkey and that the amount check is conditional', () => {
+    expect(STEPS[9].plainSummary).toMatch(/lud16[\s\S]*nostrPubkey/);
+    expect(STEPS[9].points).toContain('amount タグがあれば、invoice の金額と一致するか (MUST)');
+  });
+
+  it('titles the closing step as a summary', () => {
+    expect(STEPS.at(-1)!.title).toBe('まとめ: 検証に失敗したら何が分かるか');
+  });
+});
+
+describe('ACTORS', () => {
+  it('lays out exactly the known actors, each once', () => {
+    expect([...LANE_ORDER].sort()).toEqual(Object.keys(ACTORS).sort());
+  });
+
+  it('names the viewer lane by what it does', () => {
+    expect(ACTORS.viewer.label).toBe('Zap を表示するアプリ');
+  });
 });
 
 describe('TERMS', () => {
+  it('ties the zap request / receipt labels to the words the steps use', () => {
+    expect(TERMS['zap-request'].label).toBe('依頼書 = Zap Request (kind:9734)');
+    expect(TERMS['zap-receipt'].label).toBe('受領書 = Zap Receipt (kind:9735)');
+  });
+
   it('does not present a zap receipt as proof of payment (NIP-57 Appendix E)', () => {
     expect(TERMS['zap-receipt'].explanation).toContain('証明ではない');
   });
@@ -85,6 +131,10 @@ describe('SUMMARY', () => {
   it('marks the two NIP-57 Appendix F MUST checks as required', () => {
     const must = SUMMARY.verificationFailures.filter((row) => row.basis === 'NIP-57 必須 (MUST)');
     expect(must.map((row) => row.check).join('\n')).toMatch(/nostrPubkey[\s\S]*amount|amount[\s\S]*nostrPubkey/);
+  });
+
+  it('makes the amount failure row conditional on the tag', () => {
+    expect(SUMMARY.verificationFailures.some((row) => row.check.startsWith('amount タグがあれば'))).toBe(true);
   });
 
   it('includes the lnurl tag check', () => {
