@@ -49,24 +49,35 @@ Gist は実データを使って11段階 (Step0〜Step10) に分解している�
 ## StepDefinition の型 (domain層の最低限の契約)
 
 ```ts
+type Channel = 'nostr' | 'http' | 'lightning' | 'local'; // 矢印の色 = 通信の種類
+
+interface Interaction {
+  from: ActorId;           // 送り手。from === to は内部処理(self-message)
+  to: ActorId;             // 受け手
+  label: string;           // 矢印に添える短い文言
+  channel: Channel;
+}
+
 interface StepDefinition {
-  id: string;            // "step-0" 等、一意
-  order: number;          // 0..10, 表示順
-  title: string;           // 例: "Zap Request (kind:9734) の作成"
-  actorFrom: ActorId;       // メッセージの送り手 (アクターが無い場合は "system")
-  actorTo: ActorId;         // メッセージの受け手
-  plainSummary: string;      // 初学者向けの一言要約 (専門用語なし)
-  payload?: unknown;         // 実際のイベントJSON/リクエスト等 (任意)
-  termRefs?: TermId[];       // この Step で補足すべき用語辞書(terms.ts)のキー一覧
+  id: string;              // "step-0" 等。配列の位置 = 手順番号 (order フィールドは持たない)
+  title: string;           // 例: "Zap の依頼書 (kind:9734) を作って署名"。"StepN" は UI が付ける
+  interaction?: Interaction; // やり取りの無い手順 (Step10 のまとめ) では省略
+  plainSummary: string;    // 初学者向けの平易な説明
+  points?: string[];       // 検証項目などの箇条書き
+  payload?: unknown;       // 実際のイベントJSON/リクエスト等
+  termRefs?: TermId[];     // この Step で補足すべき用語辞書(terms.ts)のキー一覧
 }
 ```
+
+アクターは 送金者のアプリ / ウォレットサービス / Nostr リレー / ほかの人のアプリ の4者。
+Step9 の検証は送金者に限らず誰のアプリでも行うため、4者目を置いた。
 
 用語注釈 (`terms.ts`) は `TermId` をキーとした辞書とし、`StepDefinition.termRefs` で
 参照する(payloadのJSONキーとの自動紐付けは行わない。紐付けは `termRefs` を明示的に
 列挙する形で十分、という方針)。
 
 Step10 (検証失敗パターン) と全体の暗号学的チェーン図は、別タブ/別ページを作らず、
-Step0〜9 の通常フロー再生が終わった後、同じページ内で続けて表示する
+最後の Step10 に到達したときだけ、同じページ内で表示してスクロールで案内する
 (「まとめ」セクションとして)。
 
 ## SequencePlayer の仕様
@@ -104,26 +115,29 @@ pnpm のサプライチェーン管理の手間が増えるため不採用。
 ```
 src/
   domain/
-    actors.ts        # 送金者 / WoS / リレー群 の3アクター定義
-    steps.ts          # Step0〜10 のデータ(タイトル, 平易な解説, ペイロード, 用語注釈)
-    terms.ts          # 専門用語の注釈辞書
+    actors.ts          # 4アクターとレーン順
+    steps.ts           # Step0〜10 のデータ、まとめ(SUMMARY)、firstMentions
+    terms.ts           # 専門用語の注釈辞書
   application/
-    sequence-player.ts  # 現在ステップ・再生状態を持つ State machine
-                         # (idle / playing / paused, next/prev/goTo)
+    sequence-player.ts # 現在位置を持つ State machine (atStart / inProgress / atEnd, next/prev/goTo)
   ui/
     render/
-      lane-view.ts     # 3レーンの描画
-      message-arrow.ts # ステップ間のメッセージ矢印アニメーション
-      payload-panel.ts # 現在ステップのJSON/用語解説パネル
-      progress-dots.ts # 進捗ドット
-    observer.ts        # SequencePlayer の状態変化を購読してrender関数群を呼ぶ
-  main.ts              # エントリポイント、DOM構築とイベントバインド
+      sequence-diagram.ts # ライフライン付きシーケンス図 (到達済みの手順を積み上げる)
+      step-panel.ts       # 現在手順の説明・ポイント・用語・実データ
+      progress-dots.ts    # 手順ドット (クリックで移動)
+      summary-view.ts     # まとめ (署名とハッシュの鎖、検証失敗パターン)
+    observer.ts        # SequencePlayer の変化を購読して render 関数群を呼ぶ
+    controls.ts        # 前へ/次へボタンと ←/→ キー
+    dom.ts             # 要素生成・必須要素取得の小さなヘルパー
+  app.ts               # 組み立て (startApp)
+  main.ts              # エントリポイント
 ```
 
-- **Strategy**: 各 Step は `StepDefinition` という共通インタフェースのデータとして
-  表現し、描画側は Step の種別を分岐せず同じ関数で処理する。
-- **State machine**: `SequencePlayer` が現在位置と再生状態を管理し、不正な遷移
-  (範囲外 index など)を型で防ぐ。
+- **テーブル駆動のデータ定義**: 各 Step は `StepDefinition` という共通の形のデータで、
+  描画側は Step ごとの分岐を持たず同じ関数で処理する。振る舞いを差し替える Strategy
+  ではなく、データで違いを表す。
+- **State machine**: `SequencePlayer` が現在位置と状態を管理し、範囲外への移動は
+  何もしない(クランプ)。
 - **Observer**: `SequencePlayer` の状態変更を `ui/observer.ts` が購読し、DOM更新を
   一方向に保つ。UIコードからビジネスロジックを直接操作させない。
 
@@ -136,17 +150,22 @@ src/
 ## pnpm セキュリティ設定
 
 - `pnpm-lock.yaml` をコミットし、CIで `--frozen-lockfile` を使う。
-- `.npmrc`: `engine-strict=true`, `auto-install-peers=false` 等、曖昧な自動解決を避ける設定。
-- CI (GitHub Actions) で `pnpm audit --audit-level=high` をゲートにする。
-- `package.json` に `pnpm.overrides` の雛形を用意し、脆弱性対応時にすぐ使える形にする。
-- GitHub Pages への deploy workflow は最小権限 (`permissions: contents: read, pages: write, id-token: write`)。
+- `package.json` の `packageManager` で pnpm を integrity hash 付きで固定し、`engines` で Node/pnpm の下限を宣言。
+- `pnpm-workspace.yaml` に集約: `engineStrict`, `autoInstallPeers: false`, `strictPeerDependencies`,
+  `minimumReleaseAge` (3日), `trustPolicy: no-downgrade`, `strictDepBuilds` + 空の `onlyBuiltDependencies`。
+  `overrides` は使う時点で同ファイルに追加する(書き方をコメントで残す)。
+- CI と deploy の両方で `pnpm audit --audit-level=high` と `pnpm test` をゲートにする。
+- GitHub Actions はすべてコミット SHA で固定し、dependabot (cooldown 7日) で更新する。
+- workflow は既定 `contents: read`、`persist-credentials: false`。Pages/OIDC 権限は依存コードを
+  実行しない deploy ジョブだけに付ける。
+- GitHub Pages はレスポンスヘッダを付けられないため、CSP を build 時に meta タグで注入する。
 
 ## TDD方針
 
 - `domain/steps.ts` のデータ整合性(Step数、アクター参照の妥当性等)をテストで保証。
-- `application/sequence-player.ts` の状態遷移(境界値: 先頭/末尾でのnext/prev、再生/一時停止)
+- `application/sequence-player.ts` の状態遷移(境界値: 先頭/末尾での next/prev、範囲外の goTo、通知の有無)
   をテストファーストで実装。
-- `ui/` 層は DOM が期待通り構築されるかの軽いテストのみ(ロジックは domain/application に閉じる)。
+- `ui/` 層は本物の index.html を jsdom に読み込んでテストし、HTML の id とコードのずれも検出する。行・分岐カバレッジ 100%。
 
 ## UI/UX 方針
 
