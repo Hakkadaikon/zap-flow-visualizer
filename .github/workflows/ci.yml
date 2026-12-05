@@ -26,6 +26,6 @@ jobs:
 
       - run: pnpm audit --audit-level=high
 
-      - run: pnpm test
+      - run: pnpm coverage
 
       - run: pnpm build
