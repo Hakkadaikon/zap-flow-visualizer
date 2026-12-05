@@ -470,9 +470,6 @@ kbd {
   #app {
     padding-bottom: calc(9rem + env(safe-area-inset-bottom));
   }
-  .seq__row {
-    scroll-margin-bottom: calc(7rem + env(safe-area-inset-bottom));
-  }
   .controls {
     position: fixed;
     bottom: 0;
