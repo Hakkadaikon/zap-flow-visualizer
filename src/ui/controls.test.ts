@@ -45,12 +45,48 @@ describe('bindControls', () => {
     expect(player.currentIndex).toBe(0);
   });
 
-  it('ignores arrow keys while typing in a form field', () => {
+  it.each(['input', 'textarea', 'select'])('ignores arrow keys while typing in a %s', (tag) => {
     bindControls(root, player);
-    const input = document.createElement('input');
-    root.appendChild(input);
-    press('ArrowRight', {}, input);
+    const field = document.createElement(tag);
+    root.appendChild(field);
+    press('ArrowRight', {}, field);
     expect(player.currentIndex).toBe(0);
+  });
+
+  it('jumps to the step of a clicked progress dot (delegated on #dots)', () => {
+    bindControls(root, player);
+    const dot = document.createElement('button');
+    dot.dataset.index = '3';
+    root.querySelector('#dots')!.append(dot);
+    dot.click();
+    expect(player.currentIndex).toBe(3);
+  });
+
+  it('ignores clicks on #dots that miss a dot', () => {
+    bindControls(root, player);
+    root.querySelector<HTMLElement>('#dots')!.click();
+    expect(player.currentIndex).toBe(0);
+  });
+
+  it('moves focus to the opposite button when reaching either end', () => {
+    bindControls(root, player);
+    const prev = root.querySelector<HTMLButtonElement>('#prev-btn')!;
+    const next = root.querySelector<HTMLButtonElement>('#next-btn')!;
+    next.focus();
+    player.goTo(3);
+    next.click();
+    expect(document.activeElement).toBe(prev);
+    player.goTo(1);
+    prev.click();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('leaves focus alone when not at an end', () => {
+    bindControls(root, player);
+    const next = root.querySelector<HTMLButtonElement>('#next-btn')!;
+    next.focus();
+    next.click();
+    expect(document.activeElement).toBe(next);
   });
 
   it('stops listening after cleanup', () => {
@@ -58,6 +94,10 @@ describe('bindControls', () => {
     cleanup();
     press('ArrowRight');
     root.querySelector<HTMLButtonElement>('#next-btn')!.click();
+    const dot = document.createElement('button');
+    dot.dataset.index = '2';
+    root.querySelector('#dots')!.append(dot);
+    dot.click();
     expect(player.currentIndex).toBe(0);
   });
 });

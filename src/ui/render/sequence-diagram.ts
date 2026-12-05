@@ -1,6 +1,13 @@
 import { ACTORS, LANE_ORDER } from '../../domain/actors';
-import type { Interaction, StepDefinition } from '../../domain/steps';
+import type { Channel, Interaction, StepDefinition } from '../../domain/steps';
 import { el, stepLabel } from '../dom';
+
+const CHANNEL_NAMES: Record<Channel, string> = {
+  nostr: 'Nostr',
+  http: 'HTTP',
+  lightning: 'Lightning',
+  local: '内部の処理',
+};
 
 function placement({ from, to }: Interaction) {
   const a = LANE_ORDER.indexOf(from);
@@ -9,7 +16,7 @@ function placement({ from, to }: Interaction) {
     start: Math.min(a, b) + 1,
     span: Math.abs(a - b) + 1,
     direction: a === b ? 'self' : a < b ? 'ltr' : 'rtl',
-  };
+  } as const;
 }
 
 function renderMessage(index: number, interaction: Interaction): HTMLElement {
@@ -30,11 +37,12 @@ function renderMessage(index: number, interaction: Interaction): HTMLElement {
 
   const label = el('span', 'seq__label');
   label.append(el('span', 'seq__num', stepLabel(index)), ` ${interaction.label}`);
-  msg.append(label, el('span', 'seq__line'));
-  msg.setAttribute(
-    'aria-label',
-    `${stepLabel(index)}: ${ACTORS[interaction.from].label} から ${ACTORS[interaction.to].label} へ — ${interaction.label}`,
-  );
+  const from = ACTORS[interaction.from].label;
+  const route =
+    direction === 'self'
+      ? `${from} 内部の処理`
+      : `${from} → ${ACTORS[interaction.to].label} (${CHANNEL_NAMES[interaction.channel]})`;
+  msg.append(label, el('span', 'seq__line'), el('span', 'sr-only', route));
   return msg;
 }
 

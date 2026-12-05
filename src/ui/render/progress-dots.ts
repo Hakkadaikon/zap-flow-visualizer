@@ -1,20 +1,22 @@
 import type { StepDefinition } from '../../domain/steps';
 import { el, stepLabel } from '../dom';
 
-export function renderProgressDots(
-  container: HTMLElement,
-  steps: StepDefinition[],
-  currentIndex: number,
-  onSelect: (index: number) => void,
-): void {
-  const dots = steps.map((step, i) => {
-    const dot = el('button', 'dot');
-    dot.type = 'button';
-    dot.setAttribute('aria-label', `${stepLabel(i)}: ${step.title}`);
-    if (i < currentIndex) dot.classList.add('is-visited');
+// Buttons are built once and then only updated, so focus and hover survive re-renders.
+export function renderProgressDots(container: HTMLElement, steps: StepDefinition[], currentIndex: number): void {
+  if (container.children.length !== steps.length) {
+    container.replaceChildren(
+      ...steps.map((step, i) => {
+        const dot = el('button', 'dot');
+        dot.type = 'button';
+        dot.dataset.index = String(i);
+        dot.setAttribute('aria-label', `${stepLabel(i)}: ${step.title}`);
+        return dot;
+      }),
+    );
+  }
+  [...container.children].forEach((dot, i) => {
+    dot.classList.toggle('is-visited', i < currentIndex);
     if (i === currentIndex) dot.setAttribute('aria-current', 'step');
-    dot.addEventListener('click', () => onSelect(i));
-    return dot;
+    else dot.removeAttribute('aria-current');
   });
-  container.replaceChildren(...dots);
 }

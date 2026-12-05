@@ -26,8 +26,7 @@ describe('initObserver', () => {
     player.next();
     expect($(root, '#panel').textContent).toContain(STEPS[1].plainSummary);
     expect(root.querySelectorAll('#diagram .seq__row')).toHaveLength(2);
-    expect($(root, '#status').textContent).toContain('Step1 / 10');
-    expect($(root, '#status').textContent).toContain(STEPS[1].title);
+    expect($(root, '#status').textContent).toBe(`Step1 / Step10: ${STEPS[1].title}`);
   });
 
   it.each(STEPS.map((_, i) => i))('shows the summary only at the last step (index %i)', (index) => {
@@ -74,12 +73,6 @@ describe('initObserver', () => {
     expect([prev.disabled, next.disabled]).toEqual([false, false]);
     player.goTo(STEPS.length - 1);
     expect([prev.disabled, next.disabled]).toEqual([false, true]);
-  });
-
-  it('jumps to a step when its progress dot is clicked', () => {
-    initObserver(root, player, STEPS, SUMMARY);
-    root.querySelectorAll<HTMLButtonElement>('#dots button')[4].click();
-    expect(player.currentIndex).toBe(4);
   });
 
   it('stops updating after unsubscribe', () => {

@@ -25,8 +25,8 @@ export function initObserver(
     const step = steps[index];
     renderSequenceDiagram(diagram, steps, index);
     renderStepPanel(panel, step, index, mentions);
-    renderProgressDots(dots, steps, index, (i) => player.goTo(i));
-    status.textContent = `${stepLabel(index)} / ${steps.length - 1} — ${step.title}`;
+    renderProgressDots(dots, steps, index);
+    status.textContent = `${stepLabel(index)} / ${stepLabel(steps.length - 1)}: ${step.title}`;
 
     prev.disabled = playerStatus === 'atStart';
     next.disabled = playerStatus === 'atEnd';
@@ -39,9 +39,8 @@ export function initObserver(
 
   render(player.currentIndex, player.status);
   return player.subscribe((index, playerStatus) => {
-    const wasAtEnd = !summaryEl.hidden;
     render(index, playerStatus);
-    // Scroll only on arrival so the summary below the fold isn't missed; smoothness comes from CSS.
-    if (playerStatus === 'atEnd' && !wasAtEnd) summaryEl.scrollIntoView({ block: 'start' });
+    // Changes only fire on a real move, so atEnd here means arrival; smoothness comes from CSS.
+    if (playerStatus === 'atEnd') summaryEl.scrollIntoView({ block: 'start' });
   });
 }

@@ -36,18 +36,41 @@ describe('renderSequenceDiagram', () => {
     const msg = container.querySelector<HTMLElement>('.seq__msg')!;
     expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '3' });
     expect(msg.textContent).toContain('rtl');
+    expect(msg.style.gridColumn).toBe('1 / span 3');
+  });
+
+  it('describes each arrow for screen readers with actors and channel instead of an aria-label', () => {
+    renderSequenceDiagram(container, steps, 2);
+    const sr = [...container.querySelectorAll('.seq__msg .sr-only')].map((s) => s.textContent);
+    expect(sr).toEqual([
+      'Nostr リレー → 送金者のアプリ (Nostr)',
+      '送金者のアプリ → ウォレットサービス (HTTP)',
+      'ウォレットサービス 内部の処理',
+    ]);
+    expect(container.querySelector('.seq__msg[aria-label]')).toBeNull();
+  });
+
+  it.each([
+    ['lightning', 'Lightning'],
+    ['local', '内部の処理'],
+  ] as const)('names the %s channel for screen readers', (channel, name) => {
+    renderSequenceDiagram(container, [{ ...steps[1], interaction: { ...steps[1].interaction!, channel } }], 0);
+    expect(container.querySelector('.sr-only')!.textContent).toBe(`送金者のアプリ → ウォレットサービス (${name})`);
   });
 
   it('draws a left-to-right arrow between adjacent lanes', () => {
     renderSequenceDiagram(container, steps, 1);
     const msg = container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!;
     expect(msg.dataset).toMatchObject({ direction: 'ltr', start: '1', span: '2' });
+    expect(msg.style.gridColumn).toBe('1 / span 2');
   });
 
   it('draws internal processing as a self-message on one lane', () => {
     renderSequenceDiagram(container, steps, 2);
     const msg = container.querySelector<HTMLElement>('[data-step="step-2"] .seq__msg')!;
     expect(msg.dataset).toMatchObject({ direction: 'self', start: '2', span: '1' });
+    // The label of a self-message borrows the lanes up to the right edge.
+    expect(msg.style.gridColumn).toBe('2 / span 3');
   });
 
   it('renders a note instead of an arrow for a step without interaction', () => {
@@ -55,6 +78,7 @@ describe('renderSequenceDiagram', () => {
     const row = container.querySelector('[data-step="step-3"]')!;
     expect(row.querySelector('.seq__msg')).toBeNull();
     expect(row.querySelector('.seq__note')).not.toBeNull();
+    expect(container.querySelector('.seq__actor.is-active')).toBeNull();
   });
 
   it('highlights the lanes involved in the current step only', () => {

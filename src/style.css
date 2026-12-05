@@ -39,6 +39,18 @@ a {
   color: var(--ch-http);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -53,15 +65,17 @@ a {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.workspace {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The 2-column grid lives on .workspace so the sticky panel stops before the summary. */
 @media (min-width: 960px) {
-  #app {
+  .workspace {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: start;
-  }
-  .intro,
-  .summary,
-  .footer {
-    grid-column: 1 / -1;
   }
   .panel {
     position: sticky;
@@ -207,8 +221,14 @@ kbd {
   border-radius: 6px;
 }
 
-.seq__row.is-past {
-  opacity: 0.45;
+/* Dim past rows by color, not opacity, so their text keeps >= 4.5:1 contrast. */
+.seq__row.is-past .seq__msg[data-channel] {
+  --ch: var(--muted);
+}
+
+.seq__row.is-past .seq__label,
+.seq__row.is-past .seq__note {
+  color: var(--muted);
 }
 
 .seq__row.is-current {
@@ -372,7 +392,7 @@ kbd {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.08s, border-color 0.15s;
+  transition: border-color 0.15s;
 }
 
 .controls > .controls__next {
@@ -385,9 +405,6 @@ kbd {
   border-color: var(--accent);
 }
 
-.controls > button:active:not(:disabled) {
-  transform: scale(0.96);
-}
 
 .controls > button:disabled {
   opacity: 0.4;
@@ -399,28 +416,75 @@ kbd {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.1rem;
 }
 
+/* 24x24 hit area (WCAG 2.5.8); the visible dot is drawn by ::before. */
 .dot {
-  width: 0.85rem;
-  height: 0.85rem;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border: 2px solid var(--border);
-  border-radius: 50%;
+  border: 0;
   background: transparent;
   cursor: pointer;
-  transition: transform 0.15s, background 0.15s;
 }
 
-.dot.is-visited {
+.dot::before {
+  content: '';
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+
+.dot.is-visited::before {
   background: var(--border);
 }
 
-.dot[aria-current='step'] {
+.dot[aria-current='step']::before {
   background: var(--accent);
   border-color: var(--accent);
-  transform: scale(1.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .controls > button {
+    transition: transform 0.08s, border-color 0.15s;
+  }
+  .controls > button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .dot::before {
+    transition: transform 0.15s, background 0.15s;
+  }
+  .dot[aria-current='step']::before {
+    transform: scale(1.3);
+  }
+}
+
+/* Mobile: a fixed bottom bar keeps "next" under the thumb; dots get their own row. */
+@media (max-width: 560px) {
+  #app {
+    padding-bottom: 9rem;
+  }
+  .controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .progress-dots {
+    order: -1;
+    flex-basis: 100%;
+  }
 }
 
 /* ---------- step panel ---------- */
