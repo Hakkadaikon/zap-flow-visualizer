@@ -515,17 +515,78 @@ kbd {
 
 .seq__row.is-current {
   background: rgb(237 237 237 / 0.04);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 
-/* Past rows step back to grey; muted text keeps >= 4.5:1 on the surface. */
-.seq__row.is-past .seq__msg[data-channel] {
-  --ch: var(--muted);
+/* Past arrows keep their channel colour, softened; their text stays >= 4.5:1. */
+.seq__row.is-past .seq__msg {
+  color: color-mix(in srgb, var(--ch) 65%, var(--surface));
 }
 
 .seq__row.is-past .seq__label,
 .seq__row.is-past .seq__note {
   color: var(--text-2);
+}
+
+.seq__row.is-past .seq__num {
+  color: color-mix(in srgb, var(--ch) 80%, var(--surface));
+}
+
+/* The selected arrow: full colour, a heavier line and head, bold label, a wash of its channel colour. */
+.seq__row.is-current:has(.seq__msg) {
+  background: color-mix(in srgb, var(--row-ch, transparent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--row-ch, var(--text)) 35%, transparent);
+}
+
+.seq__row.is-current:has([data-channel='nostr']) {
+  --row-ch: var(--ch-nostr);
+}
+.seq__row.is-current:has([data-channel='http']) {
+  --row-ch: var(--ch-http);
+}
+.seq__row.is-current:has([data-channel='lightning']) {
+  --row-ch: var(--ch-lightning);
+}
+.seq__row.is-current:has([data-channel='local']) {
+  --row-ch: var(--ch-local);
+}
+
+.seq__row.is-current .seq__label {
+  font-weight: 700;
+}
+
+.seq__row.is-current .seq__num {
+  color: var(--ch);
+  font-weight: 700;
+}
+
+.seq__row.is-current .seq__line {
+  height: 3px;
+}
+
+.seq__row.is-current .seq__line::after {
+  border-width: 7px;
+}
+
+.seq__row.is-current .seq__msg--ltr .seq__line::after {
+  border-left-width: 11px;
+  border-right-width: 0;
+}
+
+.seq__row.is-current .seq__msg--rtl .seq__line::after {
+  border-right-width: 11px;
+  border-left-width: 0;
+}
+
+.seq__row.is-current .seq__msg--self .seq__line {
+  height: 16px;
+  border-width: 3px;
+  border-left: 0;
+}
+
+.seq__row.is-current .seq__msg--self .seq__line::after {
+  border-right-width: 11px;
+  border-left-width: 0;
 }
 
 .seq__msg {
@@ -552,9 +613,6 @@ kbd {
   color: var(--muted);
 }
 
-.seq__row.is-current .seq__num {
-  color: var(--text);
-}
 
 .seq__line {
   display: block;
