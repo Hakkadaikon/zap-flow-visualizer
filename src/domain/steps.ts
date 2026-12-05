@@ -170,7 +170,7 @@ export const STEPS: StepDefinition[] = [
     title: 'インボイスの中身を読み取る',
     interaction: { from: 'sender', to: 'sender', label: 'BOLT11 インボイスを読み取る', channel: 'local' },
     plainSummary:
-      'ここから Step6-6 までが、Lightning Network での支払い。支払うのは送金者のアプリか、アプリと連携するウォレットで、まず Step5 で受け取ったインボイスを読み取る。インボイスには金額、payment_hash、期限などが入っている。このインボイスには受け取るノードの公開鍵 (n フィールド) が書かれていないので、インボイスの署名から公開鍵を計算して求める。',
+      'ここから Step6-6 までが、Lightning Network での支払い。支払いは送金者のアプリか、アプリと連携するウォレットが行う。まず Step5 で受け取ったインボイスを読み取る。インボイスには金額、payment_hash、期限などが入っている。このインボイスには受け取るノードの公開鍵 (n フィールド) が書かれていないので、インボイスの署名から公開鍵を計算して求める。',
     points: [
       '金額: lnbc100n の 100n は 100 × 0.000000001 BTC = 10 sat',
       'p (payment_hash): この値の元になった preimage を手に入れることが、支払いが済んだ証拠になる',
@@ -195,9 +195,9 @@ export const STEPS: StepDefinition[] = [
     title: '経路を選び、オニオンを作る',
     interaction: { from: 'sender', to: 'sender', label: '経路を選び、オニオンを作る', channel: 'local' },
     plainSummary:
-      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、ネットワークのつながりを手元に持っている。支払う側はそこから、受け取るノードまでチャネルがつながる経路を選ぶ。次に、経路上の各ノードへの指示 (次に渡す相手、金額、期限) を暗号化して、1つのオニオンにまとめる。',
+      'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、ネットワーク上のチャネルのつながりを手元で把握している。支払う側はこの情報をもとに、受け取るノードまでチャネルをたどってつながる経路を選ぶ。次に、経路上の各ノードへの指示 (次に使うチャネル、金額、期限) を暗号化して、1つのオニオンにまとめる。',
     points: [
-      '中継ノードの手数料は、そのノードが channel_update で公開した fee_base_msat と fee_proportional_millionths で決まる',
+      '中継ノードが受け取りを期待する手数料の最低額は、そのノードが channel_update で公開した fee_base_msat と fee_proportional_millionths で決まる',
       '最初に送る金額は、受取人に届ける 10 sat に経路上の手数料を足した額になる',
       'この Zap が実際にどの経路を通ったかは、記録されたデータには含まれていない',
     ],
@@ -208,7 +208,7 @@ export const STEPS: StepDefinition[] = [
     title: 'となりのノードに HTLC を送る',
     interaction: { from: 'sender', to: 'hops', label: 'update_add_htlc (10 sat + 手数料)', channel: 'lightning' },
     plainSummary:
-      '支払う側のノードは、チャネルでつながったとなりのノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて commitment_signed と revoke_and_ack をやり取りし、2者がこの HTLC を含む新しい残高の配分に署名する。',
+      '支払う側のノードは、チャネルでつながったとなりのノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて2者が commitment_signed で HTLC を含む新しいコミットメントトランザクションに署名し、revoke_and_ack で古いコミットメントトランザクションを取り消す。HTLC は残高とは別の出力としてコミットメントトランザクションに入る。',
     points: [
       'amount_msat: 受取人に届ける 10000 msat に、経路上の手数料を足した値',
       'payment_hash: インボイスの p と同じ値。経路上のどのチャネルでも同じ値を使う',
@@ -231,11 +231,12 @@ export const STEPS: StepDefinition[] = [
     title: '中継ノードが HTLC を次へ渡す',
     interaction: { from: 'hops', to: 'wos', label: 'update_add_htlc (10 sat)', channel: 'lightning' },
     plainSummary:
-      '中継ノードは、オニオンの自分宛ての部分を復号して、次に渡す相手と金額を知る。受け取った HTLC が取り消せない状態になってから、次のノードに新しい HTLC を送る。送る金額は手数料の分だけ少なく、その差が中継ノードの手数料になる。中継ノードに分かるのは前後のノードだけで、経路のほかのノードや経路の長さは分からない。',
+      '中継ノードは、オニオンの自分宛ての部分を復号して、次に渡す相手と金額を知る。受け取った HTLC が取り消せない状態 (2者がこの HTLC を含むコミットメントトランザクションに署名し、古いものを取り消し済み) になってから、次のノードに新しい HTLC を送る。送る金額は受け取った金額より少なく、その差が中継ノードの手数料になる。中継ノードに分かるのは前後のノードだけで、経路のほかのノードや経路の長さは分からない。',
     points: [
       '受け取った HTLC が取り消せない状態 (irrevocably committed) になるまで、次の HTLC を送ってはいけない (MUST NOT)',
       '中継ノードは 0 台のこともあれば、何台も続くこともある。図ではまとめて1つのレーンにしている',
-      '最後のノード (ウォレットサービス) に届く金額は、インボイスの 10 sat',
+      '次に送る HTLC の期限 (cltv_expiry) は、受け取った HTLC の期限より早くする',
+      '図は 1 本の HTLC でちょうど 10 sat を届ける場合の例。このインボイスは basic_mpp に対応しているので、複数の HTLC に分けて払うこともできる',
     ],
     payload: {
       type: 'update_add_htlc',
@@ -252,12 +253,13 @@ export const STEPS: StepDefinition[] = [
     title: 'ウォレットサービスが preimage を返す',
     interaction: { from: 'wos', to: 'hops', label: 'update_fulfill_htlc (preimage)', channel: 'lightning' },
     plainSummary:
-      'HTLC を受け取ったウォレットサービスは、自分が発行したインボイスへの支払いかを確かめる。確かめられたら、インボイスを作ったときから自分だけが知っている preimage を update_fulfill_htlc で返し、HTLC の金額を受け取る。',
+      'HTLC を受け取ったウォレットサービスは、自分が発行したインボイスへの支払いかを確かめる (下はおもな確認項目)。そうだと確かめられ、HTLC が両側のコミットメントトランザクションで取り消せない状態になったら、インボイスを作ったときから自分だけが知っている preimage を update_fulfill_htlc で返し、HTLC の金額を受け取る。',
     points: [
       'payment_hash が、自分の発行したインボイスの p と一致する',
       'payment_secret が、インボイスの s と一致する',
-      '受け取った金額が、インボイスの金額 (10 sat) 以上',
+      '受け取った金額が、インボイスの金額 (10 sat) 以上。2 倍を超えていたら断る (SHOULD)',
       'HTLC の期限が近すぎない',
+      'インボイスの期限 (timestamp + x) を過ぎた支払いは受けない (SHOULD NOT)',
     ],
     payload: {
       type: 'update_fulfill_htlc',
@@ -271,10 +273,10 @@ export const STEPS: StepDefinition[] = [
     title: 'preimage が支払う側まで戻る',
     interaction: { from: 'hops', to: 'sender', label: 'update_fulfill_htlc (preimage)', channel: 'lightning' },
     plainSummary:
-      '中継ノードは、受け取った preimage を SHA256 にかけて payment_hash と一致することを確かめ、同じ preimage を前のノードに返す。preimage が支払う側まで戻ると、経路上のすべてのチャネルで HTLC が確定し、支払いが終わる。支払う側が受け取った preimage が、支払いが済んだ証拠になる。',
+      '中継ノードは、受け取った preimage を SHA256 にかけて payment_hash と一致することを確かめ、同じ preimage を前のノードに返す。preimage が渡ったチャネルから順に、HTLC の金額が受け取る側のものとして確定する。preimage が支払う側まで戻ると、支払いが終わる。支払う側が受け取った preimage が、支払いが済んだ証拠になる。',
     points: [
-      'SHA256(preimage) が payment_hash と一致しなければ、受け取ったノードは接続を切るか、チャネルを閉じる (MUST)',
-      '中継ノードは、次のノードに払った金額を、同じ preimage を示して前のノードから受け取る',
+      'SHA256(preimage) が payment_hash と一致しなければ、受け取ったノードは warning を送って接続を切るか、error を送ってチャネルを閉じる (MUST)',
+      '中継ノードは、同じ preimage を示して、前のノードから受け取った HTLC の金額 (次に払った金額 + 手数料) を受け取る',
       'preimage は支払う側の手元に残る。この先の Nostr の手順では使わない',
     ],
   },
