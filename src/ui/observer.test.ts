@@ -70,12 +70,11 @@ describe('initObserver', () => {
     scroll.mockRestore();
   });
 
-  it('resets the panel scroll position on each render', () => {
+  it.each(STEPS.map((_, i) => i))('places the panel right under the current row (index %i)', (index) => {
     initObserver(root, player, STEPS, SUMMARY);
-    const panel = $(root, '#panel');
-    panel.scrollTop = 50;
-    player.next();
-    expect(panel.scrollTop).toBe(0);
+    player.goTo(index);
+    const current = $(root, '#diagram .seq__row.is-current');
+    expect(current.lastElementChild).toBe($(root, '#panel'));
   });
 
   it('does not scroll when the page is opened directly at the last step', () => {

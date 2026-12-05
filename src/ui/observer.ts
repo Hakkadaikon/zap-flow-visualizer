@@ -25,7 +25,8 @@ export function initObserver(
     const step = steps[index];
     renderSequenceDiagram(diagram, steps, index);
     renderStepPanel(panel, step, index, mentions);
-    panel.scrollTop = 0; // the desktop sticky panel scrolls on its own and would keep the old step's offset
+    // The explanation sits directly under the arrow it describes.
+    requireElement(diagram, '.seq__row.is-current').append(panel);
     renderProgressDots(dots, steps, index);
     status.textContent = `${stepLabel(index)} / ${stepLabel(steps.length - 1)}: ${step.title}`;
 
