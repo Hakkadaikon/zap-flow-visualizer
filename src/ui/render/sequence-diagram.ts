@@ -46,7 +46,7 @@ function renderMessage(index: number, step: StepDefinition, interaction: Interac
   msg.style.setProperty('--span', String(visualSpan));
 
   const label = el('span', 'seq__label');
-  label.append(el('span', 'seq__num', stepLabel(step)), ` ${interaction.label}`);
+  label.append(el('span', 'seq__num', stepLabel(step)), ` ${step.title}`);
   const from = ACTORS[interaction.from].label;
   const route =
     direction === 'self'

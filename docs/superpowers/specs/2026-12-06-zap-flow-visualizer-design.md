@@ -54,13 +54,12 @@ type Channel = 'nostr' | 'http' | 'lightning' | 'local'; // 矢印の色 = 通�
 interface Interaction {
   from: ActorId;           // 送り手。from === to は内部処理(self-message)
   to: ActorId;             // 受け手
-  label: string;           // 矢印に添える短い文言
   channel: Channel;
 }
 
 interface StepDefinition {
   id: string;              // "step-0" 等。配列の位置 = 手順番号 (order フィールドは持たない)
-  title: string;           // 例: "Zap の依頼書 (kind:9734) を作って署名"。"StepN" は UI が付ける
+  title: string;           // 例: "Zap Request (kind:9734) を作って署名"。説明パネルの見出しと矢印の文言を兼ねる。"StepN" は UI が付ける
   interaction?: Interaction; // やり取りの無い手順 (Step10 のまとめ) では省略
   plainSummary: string;    // 初学者向けの平易な説明
   points?: string[];       // 検証項目などの箇条書き

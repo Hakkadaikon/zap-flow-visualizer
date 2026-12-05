@@ -37,7 +37,7 @@ export function renderStepPanel(
       const summary = el('summary', undefined, TERMS[id].label);
       if (firstMentions.get(id) === index) {
         details.classList.add('term--new');
-        summary.append(' ', el('span', 'term__new', '初出'));
+        summary.append(' ', el('span', 'term__new', 'NEW'));
       }
       details.append(summary, el('p', undefined, TERMS[id].explanation));
       terms.append(details);

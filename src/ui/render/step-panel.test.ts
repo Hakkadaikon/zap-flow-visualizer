@@ -32,14 +32,14 @@ describe('renderStepPanel', () => {
     expect(container.querySelector('.panel__terms')).toBeNull();
   });
 
-  it('renders terms as chips, all collapsed, flagging the first mention in plain text', () => {
+  it('renders terms as chips, all collapsed, flagging the first mention as NEW', () => {
     const firstMentions = new Map([['kind', 3], ['relay', 0]] as const);
     renderStepPanel(container, { ...base, termRefs: ['kind', 'relay'] }, 3, firstMentions);
     const details = [...container.querySelectorAll<HTMLDetailsElement>('.panel__terms > details.term')];
     expect(details).toHaveLength(2);
     expect(details.map((d) => d.open)).toEqual([false, false]);
     expect(details.map((d) => d.classList.contains('term--new'))).toEqual([true, false]);
-    expect(details[0].querySelector('summary .term__new')!.textContent).toBe('初出');
+    expect(details[0].querySelector('summary .term__new')!.textContent).toBe('NEW');
     expect(details[1].querySelector('.term__new')).toBeNull();
     expect(details[0].querySelector('summary')!.textContent).toContain(TERMS.kind.label);
     expect(details[0].textContent).toContain(TERMS.kind.explanation);
@@ -49,7 +49,7 @@ describe('renderStepPanel', () => {
   it('speaks the summary as a bubble from the acting actor', () => {
     renderStepPanel(
       container,
-      { ...base, interaction: { from: 'wos', to: 'sender', label: 'x', channel: 'http' } },
+      { ...base, interaction: { from: 'wos', to: 'sender', channel: 'http' } },
       3,
       new Map(),
     );

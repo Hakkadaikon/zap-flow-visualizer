@@ -7,7 +7,6 @@ export type Channel = 'nostr' | 'http' | 'lightning' | 'local';
 export interface Interaction {
   from: ActorId;
   to: ActorId;
-  label: string;
   channel: Channel;
 }
 
@@ -74,7 +73,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-0',
     title: '受取人のプロフィールを取得',
-    interaction: { from: 'relays', to: 'sender', label: 'プロフィール (kind:0) を受け取る', channel: 'nostr' },
+    interaction: { from: 'relays', to: 'sender', channel: 'nostr' },
     plainSummary:
       'Zap を送りたい相手のプロフィールを、送金者のアプリがリレーから読み込む。プロフィールには支払い先 (lud16 の Lightning Address か、lud06 の LNURL) が書いてある。アプリは、lud16 (か lud06) があるときに Zap ボタンを出せる。',
     points: ['kind:0 の content (JSON 文字列) をパースする', 'lud16 か lud06 を取り出す。どちらも無ければ、プロフィール経由では Zap できない'],
@@ -84,7 +83,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-1',
     title: '支払い先のサーバーに問い合わせ',
-    interaction: { from: 'sender', to: 'wos', label: 'GET /.well-known/lnurlp/…', channel: 'http' },
+    interaction: { from: 'sender', to: 'wos', channel: 'http' },
     plainSummary:
       'Lightning Address を決まった形の URL に変換して、受取人のウォレットサービスに問い合わせる。返事で、Zap (Nostr 連携) に対応しているか、インボイスの発行先 (callback)、送れる金額の範囲が分かる。返ってきた nostrPubkey は、あとで Zap Receipt が本物か確かめるために保存しておく。',
     points: [
@@ -112,7 +111,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-2',
     title: 'Zap Request (kind:9734) を作って署名',
-    interaction: { from: 'sender', to: 'sender', label: 'Zap Request を作り、秘密鍵で署名', channel: 'local' },
+    interaction: { from: 'sender', to: 'sender', channel: 'local' },
     plainSummary:
       '送金者のアプリが「誰に (p)・いくら (amount)・どの投稿に (e)・Zap Receipt をどのリレーに出してほしいか (relays)」を書いた Zap Request を作り、送金者の秘密鍵で署名する。amount の "10000" はミリサトシなので 10 sat。コメントは content に入る。Zap Request はイベントとしてはリレーに公開しない。ただし中身は、あとで Zap Receipt の description タグに入って公開される。',
     payload: ZAP_REQUEST,
@@ -121,7 +120,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-3',
     title: 'Zap Request を callback に送る',
-    interaction: { from: 'sender', to: 'wos', label: 'GET callback?amount=…&nostr=…', channel: 'http' },
+    interaction: { from: 'sender', to: 'wos', channel: 'http' },
     plainSummary:
       'Zap Request を JSON 文字列にして URL エンコードし、Step1 で受け取った callback に GET で送る。ただの Web API 呼び出しで、Nostr のリレーは通らない。',
     points: [
@@ -140,7 +139,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-4',
     title: 'ウォレットサービスが Zap Request を検証',
-    interaction: { from: 'wos', to: 'wos', label: 'Zap Request をチェック', channel: 'local' },
+    interaction: { from: 'wos', to: 'wos', channel: 'local' },
     plainSummary:
       'ウォレットサービスのサーバーが、届いた Zap Request を項目ごとに確かめる。MUST の項目がひとつでも通らなければ、インボイスは発行しない。そのときはエラーを返すのが自然な実装。',
     points: [
@@ -159,7 +158,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-5',
     title: 'BOLT11 インボイスを発行して返す',
-    interaction: { from: 'wos', to: 'sender', label: '{ pr: "lnbc100n…" }', channel: 'http' },
+    interaction: { from: 'wos', to: 'sender', channel: 'http' },
     plainSummary:
       '検証を通ったので、ウォレットサービスが Lightning の BOLT11 インボイスを発行して返す。インボイスの description_hash には、受け取った Zap Request の JSON 文字列そのものの SHA256 が入る。改行や順番を整え直すとハッシュが変わってしまうので、文字列のまま扱うのがポイント。',
     payload: { pr: BOLT11, routes: [] },
@@ -168,7 +167,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-6-1',
     title: 'インボイスの中身を読み取る',
-    interaction: { from: 'sender', to: 'sender', label: 'BOLT11 インボイスを読み取る', channel: 'local' },
+    interaction: { from: 'sender', to: 'sender', channel: 'local' },
     plainSummary:
       'ここから Step6-6 までが、Lightning Network での支払い。支払いは送金者のアプリか、アプリと連携するウォレットが行う。まず Step5 で受け取ったインボイスを読み取る。インボイスには金額、payment_hash、期限などが入っている。このインボイスには受け取るノードの公開鍵 (n フィールド) が書かれていないので、インボイスの署名から公開鍵を計算して求める。',
     points: [
@@ -193,7 +192,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-6-2',
     title: '経路を選び、オニオンを作る',
-    interaction: { from: 'sender', to: 'sender', label: '経路を選び、オニオンを作る', channel: 'local' },
+    interaction: { from: 'sender', to: 'sender', channel: 'local' },
     plainSummary:
       'Lightning のノードは、ほかのノードが公開するチャネルの情報 (channel_announcement と channel_update) を受け取り、どのノードとどのノードのあいだにチャネルがあるかを記録している。支払う側はこの記録をもとに、受け取るノードまでチャネルを順に経由する経路を選ぶ。次に、経路上の各ノードへの指示 (次に使うチャネル、金額、期限) を暗号化して、1つのオニオンにまとめる。',
     points: [
@@ -206,7 +205,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-6-3',
     title: 'チャネルの相手のノードに HTLC を送る',
-    interaction: { from: 'sender', to: 'hops', label: 'update_add_htlc (10 sat + 手数料)', channel: 'lightning' },
+    interaction: { from: 'sender', to: 'hops', channel: 'lightning' },
     plainSummary:
       '支払う側のノードは、チャネルを持っている相手のノードに update_add_htlc を送る。このメッセージは、「payment_hash の元になった preimage を期限までに示せば、この金額を受け取れる」という条件つきの支払い (HTLC) をチャネルに追加する。続けて2者が commitment_signed で HTLC を含む新しいコミットメントトランザクションに署名し、revoke_and_ack で古いコミットメントトランザクションを取り消す。HTLC は残高とは別の出力としてコミットメントトランザクションに入る。',
     points: [
@@ -229,7 +228,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-6-4',
     title: '中継ノードが HTLC を次へ渡す',
-    interaction: { from: 'hops', to: 'wos', label: 'update_add_htlc (10 sat)', channel: 'lightning' },
+    interaction: { from: 'hops', to: 'wos', channel: 'lightning' },
     plainSummary:
       '中継ノードは、オニオンの自分宛ての部分を復号して、次に渡す相手と金額を知る。受け取った HTLC が取り消せない状態 (2者がこの HTLC を含むコミットメントトランザクションに署名し、古いものを取り消し済み) になってから、次のノードに新しい HTLC を送る。送る金額は受け取った金額より少なく、その差が中継ノードの手数料になる。中継ノードに分かるのは前後のノードだけで、経路のほかのノードや経路の長さは分からない。',
     points: [
@@ -251,7 +250,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-6-5',
     title: 'ウォレットサービスが preimage を返す',
-    interaction: { from: 'wos', to: 'hops', label: 'update_fulfill_htlc (preimage)', channel: 'lightning' },
+    interaction: { from: 'wos', to: 'hops', channel: 'lightning' },
     plainSummary:
       'HTLC を受け取ったウォレットサービスは、自分が発行したインボイスへの支払いかを確かめる (下はおもな確認項目)。そうだと確かめられ、HTLC が両側のコミットメントトランザクションで取り消せない状態になったら、インボイスを作ったときから自分だけが知っている preimage を update_fulfill_htlc で返し、HTLC の金額を受け取る。',
     points: [
@@ -271,7 +270,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-6-6',
     title: 'preimage が支払う側まで戻る',
-    interaction: { from: 'hops', to: 'sender', label: 'update_fulfill_htlc (preimage)', channel: 'lightning' },
+    interaction: { from: 'hops', to: 'sender', channel: 'lightning' },
     plainSummary:
       '中継ノードは、受け取った preimage を SHA256 にかけて payment_hash と一致することを確かめ、同じ preimage を前のノードに返す。preimage が渡ったチャネルから順に、HTLC の金額が受け取る側のものとして確定する。preimage が支払う側まで戻ると、支払いが終わる。支払う側が受け取った preimage が、支払いが済んだ証拠になる。',
     points: [
@@ -283,7 +282,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-7',
     title: 'Zap Receipt (kind:9735) を作って署名',
-    interaction: { from: 'wos', to: 'wos', label: 'Zap Receipt を作り、自分の鍵で署名', channel: 'local' },
+    interaction: { from: 'wos', to: 'wos', channel: 'local' },
     plainSummary:
       '入金を確認したウォレットサービスが Zap Receipt を作る。インボイス (bolt11) と、Zap Request の JSON 文字列 (description) をそのまま入れ、ウォレットサービス自身の鍵で署名する。署名した公開鍵は Step1 の nostrPubkey と同じ be1d8979…。',
     payload: {
@@ -304,7 +303,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-8',
     title: 'Zap Receipt をリレーに公開',
-    interaction: { from: 'wos', to: 'relays', label: 'Zap Receipt (kind:9735) を公開', channel: 'nostr' },
+    interaction: { from: 'wos', to: 'relays', channel: 'nostr' },
     plainSummary:
       'Zap Receipt を、Zap Request の relays タグに書かれていたリレーに公開する。これで誰でもこの Zap の記録を見られる。ただし Zap Receipt は「支払われた」というウォレットサービスの主張であって、支払いの証明そのものではない。',
     termRefs: ['zap-receipt', 'relay'],
@@ -312,7 +311,7 @@ export const STEPS: StepDefinition[] = [
   {
     id: 'step-9',
     title: '受け取ったアプリが Zap Receipt を検証',
-    interaction: { from: 'relays', to: 'viewer', label: 'Zap Receipt を受け取って検証', channel: 'nostr' },
+    interaction: { from: 'relays', to: 'viewer', channel: 'nostr' },
     plainSummary:
       'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が Zap Receipt を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 (か lud06) から LNURL のエンドポイントに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、Zap Request に amount タグがあるならインボイスの金額もそれと一致したとき、「10 sat の Zap」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない Zap Receipt」であることまでで、本当に支払われたかはサービスを信じるしかない。',
     points: [

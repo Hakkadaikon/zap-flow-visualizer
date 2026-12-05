@@ -4,9 +4,9 @@ import { ACTORS, LANE_ORDER } from '../../domain/actors';
 import type { StepDefinition } from '../../domain/steps';
 
 const steps: StepDefinition[] = [
-  { id: 'step-0', title: 'a', plainSummary: 'x', interaction: { from: 'relays', to: 'sender', label: 'rtl', channel: 'nostr' } },
-  { id: 'step-1', title: 'b', plainSummary: 'x', interaction: { from: 'sender', to: 'wos', label: 'ltr', channel: 'http' } },
-  { id: 'step-2', title: 'c', plainSummary: 'x', interaction: { from: 'wos', to: 'wos', label: 'self', channel: 'local' } },
+  { id: 'step-0', title: 'a', plainSummary: 'x', interaction: { from: 'relays', to: 'sender', channel: 'nostr' } },
+  { id: 'step-1', title: 'b', plainSummary: 'x', interaction: { from: 'sender', to: 'wos', channel: 'http' } },
+  { id: 'step-2', title: 'c', plainSummary: 'x', interaction: { from: 'wos', to: 'wos', channel: 'local' } },
   { id: 'step-3', title: 'd', plainSummary: 'x' },
 ];
 
@@ -59,7 +59,6 @@ describe('renderSequenceDiagram', () => {
     renderSequenceDiagram(container, steps, 0);
     const msg = container.querySelector<HTMLElement>('.seq__msg')!;
     expect(msg.dataset).toMatchObject({ from: 'relays', to: 'sender', direction: 'rtl', start: '1', span: '4' });
-    expect(msg.textContent).toContain('rtl');
     expect(msg.style.gridColumn).toBe('1 / span 4');
   });
 
@@ -116,8 +115,9 @@ describe('renderSequenceDiagram', () => {
     expect(container.querySelector<HTMLElement>('[data-step="step-1"] .seq__msg')!.dataset.channel).toBe('http');
   });
 
-  it('labels each arrow with its step number', () => {
-    renderSequenceDiagram(container, steps, 1);
-    expect(container.querySelector('[data-step="step-1"]')!.textContent).toContain('Step1');
+  it('labels each arrow with its step number and the same title the step panel shows', () => {
+    renderSequenceDiagram(container, steps, 2);
+    const labels = [...container.querySelectorAll('.seq__label')].map((l) => l.textContent);
+    expect(labels).toEqual(steps.slice(0, 3).map((s, i) => `Step${i} ${s.title}`));
   });
 });

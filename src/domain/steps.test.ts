@@ -49,7 +49,6 @@ describe('STEPS', () => {
       expect(step.interaction, step.id).toBeDefined();
       expect(ACTORS[step.interaction!.from]).toBeDefined();
       expect(ACTORS[step.interaction!.to]).toBeDefined();
-      expect(step.interaction!.label.length).toBeGreaterThan(0);
     }
     expect(STEPS.at(-1)!.interaction).toBeUndefined();
   });
