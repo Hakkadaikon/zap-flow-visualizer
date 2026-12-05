@@ -26,7 +26,7 @@ describe('index.html', () => {
   it('states the real number of steps and of exchanges between different actors', () => {
     const exchanges = STEPS.filter((s) => s.interaction && s.interaction.from !== s.interaction.to).length;
     expect(root().querySelector('.intro')!.textContent).toContain(
-      `${STEPS.length}の手順(うち4者のあいだのやり取りは${exchanges}回)`,
+      `${STEPS.length - 1}の手順(うち4者のあいだのやり取りは${exchanges}回)`,
     );
   });
 

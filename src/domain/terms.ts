@@ -5,6 +5,7 @@ export type TermId =
   | 'lud16'
   | 'lnurl-pay'
   | 'msat'
+  | 'lightning'
   | 'bolt11'
   | 'description-hash'
   | 'zap-request'
@@ -57,7 +58,12 @@ export const TERMS: Record<TermId, Term> = {
   msat: {
     label: 'ミリサトシ (msat)',
     explanation:
-      'sat (satoshi) の 1/1000。sat はオンチェーンでの最小単位 (1 BTC = 1億 sat) で、Lightning ではさらに細かい msat を使う。NIP-57 や LNURL の金額は msat で書く。10000 msat = 10 sat。',
+      'sat (satoshi) の 1/1000。sat はビットコインの金額の最小単位 (1 BTC = 1億 sat) で、Lightning ではさらに細かい msat を使う。NIP-57 や LNURL の金額は msat で書く。10000 msat = 10 sat。',
+  },
+  lightning: {
+    label: 'Lightning Network',
+    explanation:
+      'ビットコインの支払いを、1回ごとにブロックチェーンへ記録せずに素早く行うための仕組み。仕様は BOLT (Basis of Lightning Technology) で決められている。',
   },
   bolt11: {
     label: 'BOLT11 インボイス',

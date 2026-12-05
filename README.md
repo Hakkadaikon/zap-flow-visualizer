@@ -6,7 +6,7 @@ Nostr の Zap（NIP-57 Lightning Zaps）で何が起きているかを、動く�
 
 ## 題材と根拠
 
-題材は作者の [Gist](https://gist.github.com/Hakkadaikon/dbf2e2c380b2203d5d541f57df83f66e) です。wss://yabu.me で観測した実際の Zap（10 sat、Wallet of Satoshi 宛て）のイベントを、Step 0〜Step 10 に分けて解説しています。
+題材は作者の [Gist](https://gist.github.com/Hakkadaikon/dbf2e2c380b2203d5d541f57df83f66e) です。wss://yabu.me で観測した実際の Zap（10 sat、Wallet of Satoshi 宛て）のイベントを、Step0〜Step10 に分けて解説しています。
 
 解説の根拠にしているのは、次の公式仕様だけです。
 
@@ -28,7 +28,7 @@ Nostr の Zap（NIP-57 Lightning Zaps）で何が起きているかを、動く�
 
 ```
 src/
-├── domain/        アクター・用語集・Step 0〜10 のデータ（DOM に依存しない）
+├── domain/        アクター・用語集・Step0〜10 のデータ（DOM に依存しない）
 ├── application/   sequence-player.ts（現在の手順を持つ状態機械）
 ├── ui/            observer.ts、controls.ts、render/（図・説明・ドット・まとめの描画）
 ├── app.ts         各層の組み立て

@@ -75,7 +75,7 @@ export const STEPS: StepDefinition[] = [
     interaction: { from: 'relays', to: 'sender', label: 'プロフィール (kind:0) を受け取る', channel: 'nostr' },
     plainSummary:
       'Zap を送りたい相手のプロフィールを、送金者のアプリがリレーから読み込む。プロフィールには支払い先 (lud16 の Lightning Address か、lud06 の LNURL) が書いてある。アプリは、lud16 (か lud06) があるときに Zap ボタンを出せる。',
-    points: ['kind:0 の content (JSON 文字列) をパースする', 'lud16 か lud06 を取り出す。どちらも無ければ Zap できない'],
+    points: ['kind:0 の content (JSON 文字列) をパースする', 'lud16 か lud06 を取り出す。どちらも無ければ、プロフィール経由では Zap できない'],
     payload: { kind: 0, pubkey: RECIPIENT_PUBKEY, content: { lud16: 'hakkadaikon@walletofsatoshi.com', '…': '(名前などは省略)' } },
     termRefs: ['zap', 'relay', 'lud16'],
   },
@@ -148,7 +148,7 @@ export const STEPS: StepDefinition[] = [
       'e タグ (対象の投稿) が 0 個か 1 個 (MUST)',
       'relays タグがある (SHOULD)',
       'amount タグがあれば、クエリの amount と同じ (MUST)',
-      'a タグがあれば、正しいイベント座標 (MUST)',
+      'a タグ (書き換えできる種類のイベントを指す参照) があれば、その書式が正しい (MUST)',
       'P タグ (送金者) は 0 個か 1 個 (MUST)',
       '金額が minSendable 〜 maxSendable の範囲内 (LNURL 側のルール、LUD-06)',
     ],
@@ -168,8 +168,8 @@ export const STEPS: StepDefinition[] = [
     title: 'Lightning Network で支払う',
     interaction: { from: 'sender', to: 'wos', label: '⚡ 10 sat を支払う', channel: 'lightning' },
     plainSummary:
-      '送金者のアプリ (または連携するウォレット) が、インボイスを Lightning Network で支払う。この矢印だけがビットコインの送金で、途中でいくつかのノードを経由することもある。支払いが終わると、支払った側は preimage という値を受け取る。',
-    termRefs: ['bolt11'],
+      '送金者のアプリ (または連携するウォレット) が、インボイスを Lightning Network で支払う。この矢印だけがビットコインの送金で、途中でいくつかのノードを経由することもある。支払いが終わると、支払った側は preimage という値を受け取る (支払いが済んだことを示す値。この先の手順では使わない)。',
+    termRefs: ['lightning', 'bolt11'],
   },
   {
     id: 'step-7',
@@ -235,7 +235,7 @@ export const SUMMARY: SummaryData = {
     {
       check: 'Zap Receipt (kind:9735) の署名が無効',
       basis: 'Nostr の基本ルール (NIP-01)',
-      meaning: 'Zap Receipt が途中で書き換えられている。どのイベントにも求められるチェック。',
+      meaning: 'Zap Receipt が途中で書き換えられたか、別の鍵で作られた偽物。どのイベントにも求められるチェック。',
     },
     {
       check: 'Zap Receipt の pubkey ≠ 受取人の nostrPubkey',
