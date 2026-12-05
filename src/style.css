@@ -90,10 +90,39 @@ a {
   margin: 0 0 0.5rem;
 }
 
+.intro {
+  /* Break Japanese at phrase boundaries instead of mid-word. */
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
 .intro p {
   margin: 0 0 0.5rem;
   color: var(--muted);
-  max-width: 60em;
+}
+
+.intro__sections {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  margin-bottom: 0.75rem;
+}
+
+.intro__card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+
+.intro__card h2 {
+  font-size: 1rem;
+  margin: 0 0 0.4rem;
+  color: var(--text);
+}
+
+.intro__source {
+  font-size: 0.8rem;
 }
 
 .intro strong {
