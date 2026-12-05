@@ -71,7 +71,9 @@ pnpm build      # 型チェックと本番ビルド（dist/）
 | `strictPeerDependencies` と `autoInstallPeers: false` | `pnpm-workspace.yaml` | peer 依存の不整合や、意図しない peer 依存の自動追加 |
 | lockfile を `--frozen-lockfile` で使う | CI | lockfile と異なる版の解決 |
 | `pnpm audit --audit-level=high` | CI | high 以上の既知の脆弱性を含んだままのビルドとデプロイ |
-| GitHub Actions を commit SHA で固定し、dependabot で更新（cooldown 7日） | ワークフロー、`.github/dependabot.yml` | タグの付け替えによるアクションのすり替えと、公開直後の版への更新 |
+| GitHub Actions を commit SHA で固定 | ワークフロー、`renovate.json`（`helpers:pinGitHubActionDigests`） | タグの付け替えによるアクションのすり替え |
+| npm の依存を正確な版に固定（`rangeStrategy: pin`） | `package.json`、`renovate.json` | 範囲指定による意図しない版の解決。中身の同一性は lockfile の integrity hash で担保します |
+| Renovate で更新し、CI が通ったら自動マージ（major も含む）。公開から npm は3日、Actions は7日たった版だけを扱う | `renovate.json` | 更新の放置と、公開直後の乗っ取られたリリースの取り込み。マージは Renovate 自身が全チェックの成功を確かめてから行います（`platformAutomerge: false`） |
 | ワークフローの最小権限と `persist-credentials: false` | ワークフロー | 権限やトークンの悪用。チェックアウト後に認証情報を残しません |
 | build ジョブと deploy ジョブの分離 | `deploy.yml` | 依存のコードが Pages の書き込み権限や OIDC トークンに触れること。deploy ジョブはプロジェクトや依存のコードを実行しません |
 | CSP を meta タグで配信 | `vite.config.ts` | 外部のスクリプトやスタイルの読み込み。GitHub Pages はレスポンスヘッダを付けられないため、ビルド時に meta タグとして埋め込みます |

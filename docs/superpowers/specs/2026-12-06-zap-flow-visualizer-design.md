@@ -155,7 +155,7 @@ src/
   `minimumReleaseAge` (3日), `trustPolicy: no-downgrade`, `strictDepBuilds` + 空の `onlyBuiltDependencies`。
   `overrides` は使う時点で同ファイルに追加する(書き方をコメントで残す)。
 - CI と deploy の両方で `pnpm audit --audit-level=high` と `pnpm test` をゲートにする。
-- GitHub Actions はすべてコミット SHA で固定し、dependabot (cooldown 7日) で更新する。
+- GitHub Actions はすべてコミット SHA で固定し、npm の依存は正確な版に固定する。更新は Renovate (npm 3日 / Actions 7日の待機、CI 成功で自動マージ) で行う。
 - workflow は既定 `contents: read`、`persist-credentials: false`。Pages/OIDC 権限は依存コードを
   実行しない deploy ジョブだけに付ける。
 - GitHub Pages はレスポンスヘッダを付けられないため、CSP を build 時に meta タグで注入する。
