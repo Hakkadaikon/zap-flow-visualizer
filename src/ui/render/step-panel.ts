@@ -1,7 +1,8 @@
 import type { StepDefinition } from '../../domain/steps';
 import { TERMS, type TermId } from '../../domain/terms';
 import { ACTORS } from '../../domain/actors';
-import { decorative, el, stepLabel } from '../dom';
+import { el, stepLabel } from '../dom';
+import { ACTOR_ICONS, ListChecks, icon } from '../icons';
 
 export function renderStepPanel(
   container: HTMLElement,
@@ -12,9 +13,9 @@ export function renderStepPanel(
   const title = el('h2', 'panel__title');
   title.append(el('span', 'panel__num', stepLabel(step)), ` ${step.title}`);
   // The acting actor "says" the summary; a step without an exchange is the wrap-up.
-  const speaker = step.interaction ? ACTORS[step.interaction.from] : { icon: '💡', label: 'まとめ' };
+  const from = step.interaction?.from;
   const who = el('figcaption', 'bubble__who');
-  who.append(decorative('bubble__avatar', speaker.icon), speaker.label);
+  who.append(icon(from ? ACTOR_ICONS[from] : ListChecks, 'bubble__avatar'), from ? ACTORS[from].label : 'まとめ');
   const bubble = el('figure', 'bubble');
   bubble.append(who, el('p', 'bubble__text', step.plainSummary));
   const nodes: HTMLElement[] = [title, bubble];
@@ -36,9 +37,7 @@ export function renderStepPanel(
       const summary = el('summary', undefined, TERMS[id].label);
       if (firstMentions.get(id) === index) {
         details.classList.add('term--new');
-        const badge = el('span', 'term__new');
-        badge.append(decorative('', 'NEW'), el('span', 'sr-only', '初出'));
-        summary.append(' ', badge);
+        summary.append(' ', el('span', 'term__new', '初出'));
       }
       details.append(summary, el('p', undefined, TERMS[id].explanation));
       terms.append(details);

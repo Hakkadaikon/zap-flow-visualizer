@@ -4,6 +4,28 @@ import { loadIndexBody } from './test/index-fixture';
 import { STEPS } from './domain/steps';
 
 describe('startApp', () => {
+  it('uses no emoji anywhere on the page, on any step', () => {
+    const root = loadIndexBody();
+    startApp(root);
+    for (let i = 0; i < STEPS.length; i++) {
+      // Recorded event data (<pre>) is shown verbatim, including the sender's own comment.
+      const page = root.cloneNode(true) as HTMLElement;
+      page.querySelectorAll('pre').forEach((pre) => pre.remove());
+      expect(page.textContent, `step index ${i}`).not.toMatch(/\p{Extended_Pictographic}/u);
+      root.querySelector<HTMLButtonElement>('#next-btn')!.click();
+    }
+  });
+
+  it('labels prev / next with text plus decorative arrow icons', () => {
+    const root = loadIndexBody();
+    startApp(root);
+    for (const [id, text] of [['#prev-btn', '前へ'], ['#next-btn', '次へ']]) {
+      const button = root.querySelector(id)!;
+      expect(button.textContent!.trim()).toBe(text);
+      expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
+  });
+
   it('wires the real page: clicking next advances the diagram and status', () => {
     const root = loadIndexBody();
     startApp(root);

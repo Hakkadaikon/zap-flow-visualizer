@@ -23,11 +23,12 @@ describe('renderSequenceDiagram', () => {
     expect(heads[0].textContent).toContain(ACTORS.sender.label);
   });
 
-  it('shows a decorative actor icon above each lane name', () => {
+  it('shows a decorative line icon (SVG, not emoji) above each lane name', () => {
     renderSequenceDiagram(container, steps, 0);
-    const icons = [...container.querySelectorAll<HTMLElement>('.seq__actor > .seq__actor-icon:first-child')];
-    expect(icons.map((i) => i.textContent)).toEqual(LANE_ORDER.map((id) => ACTORS[id].icon));
+    const icons = [...container.querySelectorAll('.seq__actor > svg.seq__actor-icon:first-child')];
+    expect(icons).toHaveLength(LANE_ORDER.length);
     expect(icons.every((i) => i.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(container.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
   it('shows the steps reached so far, stacking older ones as past', () => {

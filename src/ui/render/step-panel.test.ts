@@ -32,16 +32,14 @@ describe('renderStepPanel', () => {
     expect(container.querySelector('.panel__terms')).toBeNull();
   });
 
-  it('renders terms as chips, all collapsed, flagging the first mention as NEW', () => {
+  it('renders terms as chips, all collapsed, flagging the first mention in plain text', () => {
     const firstMentions = new Map([['kind', 3], ['relay', 0]] as const);
     renderStepPanel(container, { ...base, termRefs: ['kind', 'relay'] }, 3, firstMentions);
     const details = [...container.querySelectorAll<HTMLDetailsElement>('.panel__terms > details.term')];
     expect(details).toHaveLength(2);
     expect(details.map((d) => d.open)).toEqual([false, false]);
     expect(details.map((d) => d.classList.contains('term--new'))).toEqual([true, false]);
-    const badge = details[0].querySelector('summary .term__new')!;
-    expect(badge.querySelector('[aria-hidden="true"]')!.textContent).toBe('NEW');
-    expect(badge.querySelector('.sr-only')!.textContent).toBe('初出');
+    expect(details[0].querySelector('summary .term__new')!.textContent).toBe('初出');
     expect(details[1].querySelector('.term__new')).toBeNull();
     expect(details[0].querySelector('summary')!.textContent).toContain(TERMS.kind.label);
     expect(details[0].textContent).toContain(TERMS.kind.explanation);
@@ -56,15 +54,15 @@ describe('renderStepPanel', () => {
       new Map(),
     );
     const bubble = container.querySelector('figure.bubble')!;
-    expect(bubble.querySelector('.bubble__avatar')!.textContent).toBe(ACTORS.wos.icon);
-    expect(bubble.querySelector('.bubble__avatar')!.getAttribute('aria-hidden')).toBe('true');
+    expect(bubble.querySelector('svg.bubble__avatar')!.getAttribute('aria-hidden')).toBe('true');
     expect(bubble.querySelector('figcaption')!.textContent).toContain(ACTORS.wos.label);
     expect(bubble.querySelector('p.bubble__text')!.textContent).toBe('やさしい説明');
   });
 
   it('speaks a step without interaction as the summary', () => {
     renderStepPanel(container, base, 3, new Map());
-    expect(container.querySelector('.bubble__avatar')!.textContent).toBe('💡');
+    expect(container.querySelector('svg.bubble__avatar')).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(container.querySelector('figcaption')!.textContent).toContain('まとめ');
   });
 

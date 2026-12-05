@@ -19,8 +19,11 @@ describe('renderSummaryView', () => {
     expect(items.map((li) => li.style.getPropertyValue('--i'))).toEqual(SUMMARY.chainDiagramSteps.map((_, i) => String(i)));
   });
 
-  it('marks the failed-check cell so it can carry a failure icon', () => {
-    for (const row of container.querySelectorAll('tbody tr')) expect(row.children[0].className).toBe('summary__check');
+  it('marks every failed check with a decorative failure icon', () => {
+    for (const row of container.querySelectorAll('tbody tr')) {
+      expect(row.children[0].className).toBe('summary__check');
+      expect(row.children[0].querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
   });
 
   it('renders the failure table with a caption and column headers', () => {

@@ -1,6 +1,7 @@
 import { ACTORS, LANE_ORDER } from '../../domain/actors';
 import type { Channel, Interaction, StepDefinition } from '../../domain/steps';
-import { decorative, el, stepLabel } from '../dom';
+import { el, stepLabel } from '../dom';
+import { ACTOR_ICONS, icon } from '../icons';
 
 const CHANNEL_NAMES: Record<Channel, string> = {
   nostr: 'Nostr',
@@ -66,7 +67,7 @@ export function renderSequenceDiagram(container: HTMLElement, steps: StepDefinit
     actor.dataset.actor = id;
     if (current && (current.from === id || current.to === id)) actor.classList.add('is-active');
     actor.append(
-      decorative('seq__actor-icon', ACTORS[id].icon),
+      icon(ACTOR_ICONS[id], 'seq__actor-icon'),
       el('span', 'seq__actor-name', ACTORS[id].label),
       el('span', 'seq__actor-role', ACTORS[id].role),
     );

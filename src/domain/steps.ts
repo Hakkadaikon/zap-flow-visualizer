@@ -314,7 +314,7 @@ export const STEPS: StepDefinition[] = [
     title: '受け取ったアプリが Zap Receipt を検証',
     interaction: { from: 'relays', to: 'viewer', label: 'Zap Receipt を受け取って検証', channel: 'nostr' },
     plainSummary:
-      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が Zap Receipt を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 (か lud06) から LNURL のエンドポイントに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、Zap Request に amount タグがあるならインボイスの金額もそれと一致したとき、「⚡10 sat」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない Zap Receipt」であることまでで、本当に支払われたかはサービスを信じるしかない。',
+      'タイムラインを見ている誰かのアプリ (送金者・受取人・第三者のだれでもよい) が Zap Receipt を受け取り、表示する前に確かめる。比べる相手の nostrPubkey は、Step1 と同じように受取人のプロフィールの lud16 (か lud06) から LNURL のエンドポイントに問い合わせて手に入れる。署名した鍵がその nostrPubkey と一致し、Zap Request に amount タグがあるならインボイスの金額もそれと一致したとき、「10 sat の Zap」のように表示する。分かるのは「正しいサービスが出した、改ざんされていない Zap Receipt」であることまでで、本当に支払われたかはサービスを信じるしかない。',
     points: [
       'Zap Receipt の pubkey = 受取人の LNURL サーバーの nostrPubkey (MUST)',
       'amount タグがあれば、インボイス (bolt11) の金額と一致するか (MUST)',

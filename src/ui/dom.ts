@@ -19,10 +19,3 @@ export function requireElement<T extends HTMLElement = HTMLElement>(root: Parent
 
 // The number comes from the id ('step-6-1' → 'Step6-1'), keeping the source Gist's numbering for sub-steps.
 export const stepLabel = (step: Pick<StepDefinition, 'id'>) => `Step${step.id.replace(/^step-/, '')}`;
-
-// Visual-only glyph (emoji, badge); the same information is given in text elsewhere.
-export function decorative(className: string, text: string): HTMLSpanElement {
-  const node = el('span', className, text);
-  node.setAttribute('aria-hidden', 'true');
-  return node;
-}
