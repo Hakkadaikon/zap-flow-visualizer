@@ -1,0 +1,18 @@
+# Supply-chain hardening for pnpm 10.
+engineStrict: true
+autoInstallPeers: false
+strictPeerDependencies: true
+
+# Don't install versions published less than 3 days ago (hijacked releases are usually yanked by then).
+minimumReleaseAge: 4320
+
+# Refuse a version that lost the provenance/trust evidence an earlier version had.
+trustPolicy: no-downgrade
+
+# Dependency lifecycle scripts are not run; an unapproved build script fails the install.
+strictDepBuilds: true
+onlyBuiltDependencies: []
+
+# Pin a patched version here when `pnpm audit` reports a transitive vulnerability, e.g.
+# overrides:
+#   some-package@<1.2.3: ">=1.2.3"
