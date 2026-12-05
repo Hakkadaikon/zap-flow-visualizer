@@ -11,8 +11,10 @@
       <header class="intro">
         <h1>⚡ Zap のしくみを、1手順ずつ見る</h1>
         <p>
-          <strong>Zap</strong> は、SNS プロトコル Nostr の投稿や人に、ビットコインで少額を送る「投げ銭」です。
-          1回の Zap の裏で、11の手順(うち4者のあいだのやり取りは7回)を踏んでいます。
+          <strong>Zap</strong> は、Nostr の投稿や人に、ビットコインで少額を送る仕組みです。
+          Nostr(Notes and Other Stuff Transmitted by Relays)は、信頼できる中央サーバーに頼らずに、検閲に強い「ソーシャル」ネットワークを作るための、シンプルでオープンなプロトコルです。
+          投稿は鍵で署名され、リレーと呼ばれる単純なサーバーに送られます。読む人は、そのリレーから投稿を取得します。
+          1回の Zap では、Step0〜Step10 の11の手順(うち4者のあいだのやり取りは7回)を踏んでいます。
           Nostr や Bitcoin を知らなくても大丈夫。実際に記録された Zap をもとに、順番に追いかけます。
         </p>
         <p class="intro__hint">
@@ -44,7 +46,8 @@
 
       <footer class="footer">
         <p>
-          仕様: <a href="https://github.com/nostr-protocol/nips/blob/master/01.md">NIP-01</a> /
+          仕様: <a href="https://github.com/nostr-protocol/nostr">Nostr</a> /
+          <a href="https://github.com/nostr-protocol/nips/blob/master/01.md">NIP-01</a> /
           <a href="https://github.com/nostr-protocol/nips/blob/master/57.md">NIP-57 Lightning Zaps</a> /
           <a href="https://github.com/lnurl/luds">LNURL (LUD-06, LUD-12, LUD-16)</a> /
           <a href="https://github.com/lightning/bolts/blob/master/11-payment-encoding.md">BOLT11</a>

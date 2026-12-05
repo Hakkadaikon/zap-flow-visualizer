@@ -83,7 +83,7 @@ describe('STEPS', () => {
   });
 
   it('does not claim the Zap button appears only when lud16 exists', () => {
-    expect(STEPS[0].plainSummary).toContain('多くのアプリは、lud16');
+    expect(STEPS[0].plainSummary).toContain('lud16 (か lud06) があるときに Zap ボタンを出せる');
   });
 
   it('describes lnurl as a callback query parameter absent from the recorded request', () => {
@@ -98,7 +98,7 @@ describe('STEPS', () => {
 
   it('explains where the viewer gets nostrPubkey and that the amount check is conditional', () => {
     expect(STEPS[9].plainSummary).toMatch(/lud16[\s\S]*nostrPubkey/);
-    expect(STEPS[9].points).toContain('amount タグがあれば、請求書 (bolt11) の金額と一致するか (MUST)');
+    expect(STEPS[9].points).toContain('amount タグがあれば、インボイス (bolt11) の金額と一致するか (MUST)');
   });
 
   it('titles the closing step as a summary', () => {
@@ -118,8 +118,8 @@ describe('ACTORS', () => {
 
 describe('TERMS', () => {
   it('ties the zap request / receipt labels to the words the steps use', () => {
-    expect(TERMS['zap-request'].label).toBe('依頼書 = Zap Request (kind:9734)');
-    expect(TERMS['zap-receipt'].label).toBe('受領書 = Zap Receipt (kind:9735)');
+    expect(TERMS['zap-request'].label).toBe('Zap Request (kind:9734)');
+    expect(TERMS['zap-receipt'].label).toBe('Zap Receipt (kind:9735)');
   });
 
   it('does not present a zap receipt as proof of payment (NIP-57 Appendix E)', () => {
