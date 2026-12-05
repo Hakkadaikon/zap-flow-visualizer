@@ -467,7 +467,7 @@ kbd {
 /* Mobile: a fixed bottom bar keeps "next" under the thumb; dots get their own row. */
 @media (max-width: 560px) {
   #app {
-    padding-bottom: 9rem;
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
   }
   .controls {
     position: fixed;
@@ -477,7 +477,7 @@ kbd {
     z-index: 10;
     flex-wrap: wrap;
     justify-content: space-between;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
     background: var(--surface);
     border-top: 1px solid var(--border);
   }
