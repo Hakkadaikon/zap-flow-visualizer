@@ -2,12 +2,33 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>zap-flow-visualizer</title>
+    <title>Zap のしくみを1手順ずつ見るサイト</title>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <header class="intro">
+        <h1>Lightning Zap のしくみを、1手順ずつ見る</h1>
+        <p>
+          Nostr や Bitcoin を知らなくても大丈夫。送金者・ウォレットサービス・リレーの3者が
+          何をやり取りしているかを、ボタンを押すだけで順番に確認できます。
+        </p>
+      </header>
+
+      <section id="lanes" class="lane-view" aria-label="シーケンス図"></section>
+
+      <nav class="controls">
+        <button id="prev-btn" type="button">← 前へ</button>
+        <button id="next-btn" type="button">次へ →</button>
+      </nav>
+
+      <div id="dots" class="progress-dots" aria-label="進捗"></div>
+
+      <section id="payload" class="payload-panel" aria-label="このステップの詳細"></section>
+
+      <section id="summary" class="summary-view" aria-label="まとめ" hidden></section>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
