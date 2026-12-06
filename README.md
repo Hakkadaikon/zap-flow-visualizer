@@ -24,6 +24,14 @@ Nostr の Zap（NIP-57 Lightning Zaps）で何が起きているかを、動く�
 
 「次へ」「前へ」のボタンと ←/→ キーで1手順ずつ進め、進捗のドットで任意の手順へ移れます。
 
+### 署名のしくみ（`signatures.html`）
+
+上部のタブで、Bitcoin と Nostr が使う secp256k1 の ECDSA と Schnorr 署名を解説するページに移れます。読み手は中学2年生です。
+
+- 1枚に1文（2行以内）と、動く図を表示します。操作は Zap のページと同じで、章の名前で章の最初へ移れます。
+- 計算の例は、y² = x³ + 7 を 43 で割った余りで考えた小さな曲線（点は 30 個、G の周期は 31）を使います。図の数値は実装が計算し、テストで原稿の数値と照合しています。
+- スライドの文は [docs/signatures/script.md](docs/signatures/script.md) から読み込みます。原稿には各スライドの図と出典（SEC 1 / SEC 2、BIP-340 / 341 / 66 / 146、NIP-01 / 57、FIPS 180-4）も書いています。
+
 見た目は [unslop](https://github.com/heydamir/unslop)（Damir Sokolovsky, CC BY 4.0）の手順で整えています。アイコンは [Lucide](https://lucide.dev)、フォントは Noto Sans JP と JetBrains Mono です。
 
 ## 構成
