@@ -43,7 +43,7 @@ const PAYMENT_HASH = '1968bed82478a27478f72b319b27ddb8a45ef5bdd0ed2bd7a9edb7834d
 const BOLT11 =
   'lnbc100n1p5lrzp9pp5r95takpy0z38g78h9vcekf7ahzj9aada6rkjh4afakmcxngs7hfqhp5k5cltmcjthe6jp5ngx6x9cngg7446atcxzg0gd6v7p27symdlfrqcqzzsxqyz5vqsp5lzfe8rcst33d4eg6upa2prpuedtnrpheevmx3zvppjzhcx8fadus9qxpqysgq0yu9wvqfkqwpmzxtg08v2jjl0nlc0mn80nnf5thmu8673pglfsnqprwg9zngd8r9mdmak79ruqk22aj7n3cskduyredqczm6k6tfj8cqkg9r5r';
 
-const ZAP_REQUEST = {
+export const ZAP_REQUEST = {
   id: '9b7d15a8021876beb3a3882faf940b8425ea6bae2d88ca966a86cd6e6704fe3c',
   pubkey: 'f11e91c5bf486fbcb930d82811d026b113a5cfb77bc8ab91439a7b8759a0b04a',
   created_at: 1777436708,

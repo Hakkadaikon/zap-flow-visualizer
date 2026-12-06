@@ -3,6 +3,8 @@ import glossary from '../docs/ubiquitous-language.md?raw';
 import { startApp } from './app';
 import { loadIndexBody } from './test/index-fixture';
 import { STEPS } from './domain/steps';
+import { startSignatures } from './signatures/app';
+import signaturesHtml from '../signatures.html?raw';
 
 // The last column of every glossary table row lists the wordings the site must not use.
 const banned = glossary
@@ -22,12 +24,26 @@ function pageTexts(): string[] {
   });
 }
 
+// The signatures page, slide by slide (the figures included).
+function signatureTexts(): string[] {
+  document.body.innerHTML = new DOMParser().parseFromString(signaturesHtml, 'text/html').body.innerHTML;
+  startSignatures(document.body);
+  const next = document.querySelector<HTMLButtonElement>('#next-btn')!;
+  const texts = [document.body.textContent!];
+  while (!next.disabled) {
+    next.click();
+    texts.push(document.body.textContent!);
+  }
+  return texts;
+}
+
 describe('ubiquitous language (docs/ubiquitous-language.md)', () => {
-  const texts = pageTexts();
+  const texts = [...pageTexts(), ...signatureTexts()];
 
   it('lists the wordings to avoid', () => {
     expect(banned).toContain('支払う側');
     expect(banned).toContain('チャンネル');
+    expect(banned).toContain('ナンス');
   });
 
   it.each(banned)('never shows "%s" on any step', (word) => {

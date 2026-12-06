@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Bitcoin と Nostr が使う secp256k1 の ECDSA と Schnorr 署名を、小さな数のアニメーションで1枚ずつ見るページ" />
+    <title>署名のしくみを1枚ずつ見る</title>
+  </head>
+  <body>
+    <main id="app">
+      <nav class="site-tabs" aria-label="ページ">
+        <a href="./">Zap の流れ</a>
+        <a href="./signatures.html" aria-current="page">署名のしくみ</a>
+      </nav>
+      <header class="intro">
+        <h1>署名のしくみを、1枚ずつ見る</h1>
+        <p class="intro__hint">
+          「次へ」ボタンか <kbd>→</kbd> キーで1枚ずつ進みます。<kbd>←</kbd> で戻り、章の名前で章の最初へ移れます。
+        </p>
+      </header>
+
+      <section class="slides" aria-label="署名のスライド">
+        <div id="dots" class="slides__chapters" role="group" aria-label="章を選ぶ"></div>
+        <nav class="controls" aria-label="スライドの移動">
+          <button id="prev-btn" type="button">前へ</button>
+          <p id="status" class="slides__count" aria-live="polite"></p>
+          <button id="next-btn" type="button" class="controls__next">次へ</button>
+        </nav>
+        <div id="diagram" class="slide"></div>
+      </section>
+
+      <footer class="footer">
+        <p>
+          仕様: <a href="https://www.secg.org/sec1-v2.pdf">SEC 1</a> /
+          <a href="https://www.secg.org/sec2-v2.pdf">SEC 2</a> /
+          <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP-340</a> /
+          <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP-341</a> /
+          <a href="https://github.com/bitcoin/bips/blob/master/bip-0066.mediawiki">BIP-66</a> /
+          <a href="https://github.com/bitcoin/bips/blob/master/bip-0146.mediawiki">BIP-146</a> /
+          <a href="https://github.com/nostr-protocol/nips/blob/master/01.md">NIP-01</a> /
+          <a href="https://github.com/nostr-protocol/nips/blob/master/57.md">NIP-57</a> /
+          <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">FIPS 180-4 (SHA-256)</a>
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/signatures/main.ts"></script>
+  </body>
+</html>
