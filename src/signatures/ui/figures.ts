@@ -46,7 +46,7 @@ export function renderRealCurve(stage: CurveStage): SVGElement {
   svg.append(
     svgEl('line', { x1: 0, y1: sy(0), x2: W, y2: sy(0) }, stage === 'symmetric' ? 'fig-axis fig-axis--em' : 'fig-axis'),
     svgEl('line', { x1: sx(0), y1: 0, x2: sx(0), y2: H }, 'fig-axis'),
-    svgEl('path', { d: curvePath(), pathLength: 1 }, 'fig-curve', 0),
+    svgEl('path', { d: curvePath() }, 'fig-curve', 0),
   );
   const point = ({ x, y }: XY, step: number, label?: string) => {
     svg.append(svgEl('circle', { cx: fmt(sx(x)), cy: fmt(sy(y)), r: 7 }, 'fig-point', step));
@@ -114,7 +114,7 @@ export function renderGrid({ path = 0, marks = [] }: { path?: number; marks?: Gr
   for (let k = 1; k < path; k++) {
     const a = multiply(k, G)!;
     const b = multiply(k + 1, G)!;
-    svg.append(svgEl('line', { x1: a.x, y1: 42 - a.y, x2: b.x, y2: 42 - b.y, pathLength: 1 }, 'fig-hop', k));
+    svg.append(svgEl('line', { x1: a.x, y1: 42 - a.y, x2: b.x, y2: 42 - b.y }, 'fig-hop', k));
   }
   for (const { k, label } of marks) {
     const p = multiply(k, G)!;
