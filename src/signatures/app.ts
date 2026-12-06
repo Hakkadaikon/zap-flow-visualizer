@@ -13,6 +13,7 @@ export function startSignatures(root: HTMLElement): void {
   const starts = chapters.map((_, c) => slides.findIndex((s) => s.chapter === c));
 
   const slidesEl = requireElement(root, '.slides');
+  const controls = requireElement(root, '.controls');
   const stage = requireElement(root, '#diagram');
   const status = requireElement(root, '#status');
   const chapterNav = requireElement(root, '#dots');
@@ -44,8 +45,10 @@ export function startSignatures(root: HTMLElement): void {
   render(0);
   player.subscribe((index) => {
     render(index);
-    // On wide screens the slides are one screen tall (signatures.css); keep them aligned so the buttons stay put.
-    if (Math.abs(slidesEl.getBoundingClientRect().top) > 1) slidesEl.scrollIntoView({ block: 'start' });
+    // Phones: the buttons are a bar fixed at the bottom; keep the sentence above it (scroll-padding-bottom in style.css).
+    if (getComputedStyle(controls).position === 'fixed') requireElement(stage, '.slide__text').scrollIntoView({ block: 'nearest' });
+    // Wide screens: the slides are one screen tall (signatures.css); keep them aligned so the buttons stay put.
+    else if (Math.abs(slidesEl.getBoundingClientRect().top) > 1) slidesEl.scrollIntoView({ block: 'start' });
   });
   bindControls(root, player);
 }

@@ -50,6 +50,19 @@ describe('startSignatures', () => {
     expect(scroll).toHaveBeenCalledWith({ block: 'start' });
   });
 
+  it('on phones (buttons fixed at the bottom) brings the sentence into view instead', () => {
+    $('.controls').style.position = 'fixed';
+    const slidesEl = $('.slides');
+    const alignSlides = vi.spyOn(slidesEl, 'scrollIntoView');
+    vi.spyOn(slidesEl, 'getBoundingClientRect').mockReturnValue({ top: 240 } as DOMRect);
+    const reveal = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    $<HTMLButtonElement>('#next-btn').click();
+    const text = $('.slide__text');
+    expect(reveal.mock.contexts.at(-1)).toBe(text);
+    expect(reveal).toHaveBeenLastCalledWith({ block: 'nearest' });
+    expect(alignSlides).not.toHaveBeenCalled();
+  });
+
   it('does not scroll when the slides are already at the top', () => {
     const slidesEl = $('.slides');
     const scroll = vi.spyOn(slidesEl, 'scrollIntoView');
