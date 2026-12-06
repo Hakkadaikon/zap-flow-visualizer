@@ -69,3 +69,15 @@
 | payment_hash | payment_hash（BOLT #2, #11） | preimage の SHA256。原語のまま書く | `支払いハッシュ`, `ペイメントハッシュ` |
 | preimage | payment_preimage（BOLT #0, #11） | SHA256 にかけると payment_hash になる値。原語のまま書く | `プリイメージ`, `原像` |
 | description_hash | description_hash, h フィールド（BOLT #11） | インボイスに入れる、ある文字列の SHA256。原語のまま書く | - |
+
+## 署名（署名のしくみのページ）
+
+| 用語 | 原語・出典 | 意味 | 使わない表記 |
+|---|---|---|---|
+| secp256k1 | secp256k1（SEC 2） | Bitcoin と Nostr が使う楕円曲線 y² = x³ + 7 の名前。原語のまま書く | - |
+| 楕円曲線 | elliptic curve（SEC 1） | y² = x³ + 7 のような式が成り立つ点の集まり | `楕円カーブ` |
+| ECDSA | ECDSA（SEC 1 §4.1） | Taproot より前からある Bitcoin の署名の方式。原語のまま書く | - |
+| Schnorr 署名 | Schnorr signature（BIP-340） | s = k + e × d で作る署名の方式。Schnorr は英語のまま書く | `シュノア署名`, `シュノール署名`, `シュノア` |
+| 秘密の数 k | nonce, k（SEC 1, BIP-340） | 署名のたびに1回だけ使う、予想できない数 | `ナンス`, `ノンス` |
+| ハッシュ | hash, SHA-256（FIPS 180-4） | どんな長さの文からも決まった大きさの数を作る計算と、その答え | `ハッシュ値関数` |
+| Taproot | Taproot（BIP-341） | シュノア署名を使う送金の形式（SegWit version 1）。原語のまま書く | `タップルート` |
