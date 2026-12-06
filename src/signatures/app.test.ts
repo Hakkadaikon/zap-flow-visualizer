@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import html from '../../signatures.html?raw';
 import script from '../../docs/signatures/script.md?raw';
 import { startSignatures } from './app';
@@ -40,6 +40,22 @@ describe('startSignatures', () => {
     const first = chapters.slice(0, 2).reduce((n, c) => n + c.slides.length, 0);
     expect($('.slide__text').textContent).toBe(slides[first].text);
     expect(root.querySelector('#dots [aria-current="step"]')!.textContent).toBe(chapters[2].title);
+  });
+
+  it('lines the slides up with the top of the screen when moving, so the view stays put', () => {
+    const slidesEl = $('.slides');
+    const scroll = vi.spyOn(slidesEl, 'scrollIntoView');
+    vi.spyOn(slidesEl, 'getBoundingClientRect').mockReturnValue({ top: 240 } as DOMRect);
+    $<HTMLButtonElement>('#next-btn').click();
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+  });
+
+  it('does not scroll when the slides are already at the top', () => {
+    const slidesEl = $('.slides');
+    const scroll = vi.spyOn(slidesEl, 'scrollIntoView');
+    vi.spyOn(slidesEl, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
+    $<HTMLButtonElement>('#next-btn').click();
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   it('disables next on the last slide and gives the buttons their arrow icons', () => {

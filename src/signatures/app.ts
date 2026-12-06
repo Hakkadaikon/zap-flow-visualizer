@@ -12,6 +12,7 @@ export function startSignatures(root: HTMLElement): void {
   const slides = chapters.flatMap((chapter, c) => chapter.slides.map((slide) => ({ ...slide, chapter: c })));
   const starts = chapters.map((_, c) => slides.findIndex((s) => s.chapter === c));
 
+  const slidesEl = requireElement(root, '.slides');
   const stage = requireElement(root, '#diagram');
   const status = requireElement(root, '#status');
   const chapterNav = requireElement(root, '#dots');
@@ -41,6 +42,10 @@ export function startSignatures(root: HTMLElement): void {
     next.disabled = player.status === 'atEnd';
   };
   render(0);
-  player.subscribe(render);
+  player.subscribe((index) => {
+    render(index);
+    // On wide screens the slides are one screen tall (signatures.css); keep them aligned so the buttons stay put.
+    if (Math.abs(slidesEl.getBoundingClientRect().top) > 1) slidesEl.scrollIntoView({ block: 'start' });
+  });
   bindControls(root, player);
 }

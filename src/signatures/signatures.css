@@ -100,8 +100,7 @@
 .fig-curve {
   fill: none;
   stroke: var(--ch-http);
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 3.5;
 }
 
 .fig-line {
@@ -142,7 +141,7 @@
   text-anchor: end;
 }
 
-/* Grid units: one cell is 1. No non-scaling stroke here, it would break pathLength for the draw animation. */
+/* Grid units: one cell is 1. No non-scaling stroke here, it would change the dash length of the draw animation. */
 .fig-hop {
   stroke: var(--accent);
   stroke-width: 0.25;
@@ -304,13 +303,20 @@
 
 /* Build-up: parts appear in data-step order, equations line by line. */
 @media (prefers-reduced-motion: no-preference) {
-  .fig-curve,
-  .fig-hop {
-    stroke-dasharray: 1;
-    animation: fig-draw 0.6s var(--ease) calc(var(--step, 0) * 0.35s) both;
+  /* --len is longer than the line in viewBox units (curve ≈ 1222, hop < 60); Chrome scales pathLength wrongly. */
+  .fig-curve {
+    --len: 1300;
   }
   .fig-hop {
-    animation-duration: 0.25s;
+    --len: 60;
+  }
+  .fig-curve,
+  .fig-hop {
+    stroke-dasharray: var(--len) var(--len);
+    animation: fig-draw 1.2s var(--ease) calc(var(--step, 0) * 0.35s) both;
+  }
+  .fig-hop {
+    animation-duration: 0.5s;
     animation-delay: calc(var(--step, 0) * 0.18s);
   }
   .fig-point,
@@ -337,7 +343,7 @@
 
 @keyframes fig-draw {
   from {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: var(--len);
   }
   to {
     stroke-dashoffset: 0;
@@ -348,6 +354,70 @@
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+
+/*
+ * Wide screens: the slides fill the screen and the figure takes all the height left over,
+ * so curves, grids and equations are drawn as large as the window allows.
+ */
+@media (min-width: 961px) and (min-height: 600px) {
+  .slides {
+    height: 100dvh;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .slide {
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding-bottom: 8px;
+  }
+  /* A sentence without a figure sits in the middle of the screen. */
+  .slide:not(:has(.fig)) {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+  }
+  .fig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-height: 0;
+  }
+  .fig-svg {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+  .slide__text {
+    font-size: 28px;
+  }
+  .fig-math {
+    gap: 12px;
+    font-size: 28px;
+  }
+  .fig-box {
+    padding: 12px 20px;
+    font-size: 24px;
+  }
+  .fig-flow {
+    gap: 20px;
+  }
+  .fig-list {
+    gap: 12px;
+    font-size: 24px;
+  }
+  .fig-note {
+    font-size: 16px;
+  }
+  .fig-event {
+    font-size: 16px;
+  }
+  .fig-strip {
+    max-width: 1000px;
+    font-size: 20px;
   }
 }
 
