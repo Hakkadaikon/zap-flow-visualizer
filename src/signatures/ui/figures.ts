@@ -3,6 +3,7 @@ import { ZAP_REQUEST } from '../../domain/steps';
 import type { CurveStage, Figure, Line } from '../domain/figures';
 import { CHORD_A, CHORD_B, TANGENT_A, chord, curveY, tangent, type XY } from '../domain/real-curve';
 import { G, POINTS, multiply, type Point } from '../domain/toy-curve';
+import { textWidth } from '../domain/script';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -136,6 +137,12 @@ export function renderGrid({ path = 0, marks = [] }: { path?: number; marks?: Gr
 
 // ---------- equations, one line at a time ----------
 
+// --n (lines) and --w (widest line, in full-width characters) let CSS shrink the text to fit the slide.
+function sizeHint(list: HTMLElement, texts: string[]): void {
+  list.style.setProperty('--n', String(texts.length));
+  list.style.setProperty('--w', String(Math.max(...texts.map(textWidth))));
+}
+
 export function renderMath(lines: Line[]): HTMLElement {
   const list = el('ol', 'fig-math');
   lines.forEach(({ text, mark }, i) => {
@@ -144,6 +151,7 @@ export function renderMath(lines: Line[]): HTMLElement {
     if (mark) item.dataset.mark = mark;
     list.append(item);
   });
+  sizeHint(list, lines.map((line) => line.text));
   return list;
 }
 
@@ -193,6 +201,7 @@ function renderList(items: string[]): HTMLElement {
     li.style.setProperty('--i', String(i));
     list.append(li);
   });
+  sizeHint(list, items);
   return list;
 }
 

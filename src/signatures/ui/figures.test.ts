@@ -91,6 +91,13 @@ describe('renderMath', () => {
     expect(items.map((li) => li.style.getPropertyValue('--i'))).toEqual(['0', '1']);
     expect(items[1].dataset.mark).toBe('ok');
   });
+
+  it('tells CSS how many lines there are and how wide the widest is, so the size can fit the slide', () => {
+    const list = renderMath([{ text: 'r = 4' }, { text: '÷3 = ×21' }]);
+    expect(list.style.getPropertyValue('--n')).toBe('2');
+    // half-width characters count 0.5, full-width 1
+    expect(list.style.getPropertyValue('--w')).toBe('5');
+  });
 });
 
 describe('renderFigure', () => {
@@ -117,6 +124,9 @@ describe('renderFigure', () => {
   it('numbers a list', () => {
     const node = renderFigure({ kind: 'list', items: ['a', 'b'] });
     expect([...node.querySelectorAll('ol > li')].map((li) => li.textContent)).toEqual(['a', 'b']);
+    const list = node.querySelector<HTMLElement>('ol')!;
+    expect(list.style.getPropertyValue('--n')).toBe('2');
+    expect(list.style.getPropertyValue('--w')).toBe('0.5');
   });
 
   it('renders curve, grid and math figures, with a note under any figure', () => {

@@ -361,15 +361,31 @@
  * Wide screens: the slides fill the screen and the figure takes all the height left over,
  * so curves, grids and equations are drawn as large as the window allows.
  */
+/*
+ * Wide screens: the slides fill the screen.
+ * Sizes follow the golden ratio φ: the slide is φ : 1, and from the sentence size --t
+ * equations and lists are up to --t × φ², boxes --t, and notes --t ÷ φ.
+ * --t follows the screen height so a figure fills the same share of any screen.
+ */
 @media (min-width: 961px) and (min-height: 600px) {
   .slides {
+    --phi: 1.618;
+    --t: clamp(22px, 3.2vh, 40px);
+    --big: calc(var(--t) * var(--phi));
+    --small: calc(var(--t) / var(--phi));
     height: 100dvh;
     grid-template-rows: auto auto minmax(0, 1fr);
   }
   .slide {
     grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--small);
+    justify-self: center;
+    height: 100%;
+    aspect-ratio: var(--phi);
+    max-width: 100%;
     min-height: 0;
-    padding-bottom: 8px;
+    padding-bottom: var(--small);
+    container-type: size;
   }
   /* A sentence without a figure sits in the middle of the screen. */
   .slide:not(:has(.fig)) {
@@ -381,7 +397,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: var(--small);
     min-height: 0;
   }
   .fig-svg {
@@ -392,32 +408,46 @@
     height: 100%;
   }
   .slide__text {
-    font-size: 28px;
+    max-width: none;
+    font-size: var(--t);
   }
-  .fig-math {
-    gap: 12px;
-    font-size: 28px;
+  /*
+   * Up to φ² × the sentence size, unless the lines would not fit: about 55% of the slide height
+   * for the lines (each line takes about 1.9 × the font size with its gap), and 90% of
+   * the width for the widest line (--w full-width characters, 1em each).
+   */
+  .fig-math,
+  .fig-list {
+    gap: calc(var(--big) / var(--phi) / var(--phi));
+    font-size: min(var(--big) * var(--phi), calc(55cqh / var(--n, 1) / 1.9), calc(90cqw / var(--w, 1)));
+  }
+  /* Equations under a grid share the height with it, so they stay at the sentence size. */
+  .fig--grid .fig-math {
+    gap: var(--small);
+    font-size: var(--t);
   }
   .fig-box {
-    padding: 12px 20px;
-    font-size: 24px;
+    padding: calc(var(--t) / var(--phi)) var(--t);
+    font-size: var(--t);
   }
   .fig-flow {
-    gap: 20px;
+    gap: var(--t);
+    font-size: var(--t);
   }
-  .fig-list {
-    gap: 12px;
-    font-size: 24px;
+  .fig-arrow {
+    font-size: var(--t);
   }
-  .fig-note {
-    font-size: 16px;
+  .fig-note,
+  .fig-event {
+    font-size: var(--small);
   }
   .fig-event {
-    font-size: 16px;
+    font-size: calc(var(--t) * 0.75);
   }
   .fig-strip {
-    max-width: 1000px;
-    font-size: 20px;
+    max-width: none;
+    width: 100%;
+    font-size: var(--small);
   }
 }
 
