@@ -368,13 +368,81 @@
  * --t follows the screen height so a figure fills the same share of any screen.
  */
 @media (min-width: 961px) and (min-height: 600px) {
-  .slides {
+  /*
+   * One scale for the whole page, in steps of φ from the sentence size --t:
+   *   --small = t ÷ φ   every control: tabs, hint, chapters, buttons, counter, footer
+   *   --t               the slide sentence
+   *   --big   = t × φ   the page title
+   *   --big × φ         equations and lists (at most)
+   * Spacing uses the same steps: --gap = small ÷ φ, --small, --t.
+   */
+  :root {
     --phi: 1.618;
     --t: clamp(22px, 3.2vh, 40px);
     --big: calc(var(--t) * var(--phi));
     --small: calc(var(--t) / var(--phi));
+    --gap: calc(var(--small) / var(--phi));
+  }
+  #app {
+    gap: var(--t);
+    padding: var(--t) var(--t) var(--big);
+  }
+  .site-tabs a {
+    padding: var(--gap) var(--small);
+    font-size: var(--small);
+  }
+  .intro {
+    gap: var(--small);
+  }
+  .intro h1 {
+    font-size: var(--big);
+  }
+  .intro__hint,
+  .footer {
+    font-size: var(--small);
+  }
+  kbd {
+    height: 1.4em;
+    padding: 0 0.35em;
+    font-size: 0.8em;
+  }
+  .slides {
+    gap: var(--small);
+    padding: var(--small) var(--t);
+    border-radius: var(--small);
     height: 100dvh;
     grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .slides__chapters {
+    gap: var(--gap);
+  }
+  .slides__chapters button {
+    height: auto;
+    padding: calc(var(--gap) / var(--phi)) var(--gap);
+    border-radius: var(--gap);
+    font-size: var(--small);
+    line-height: var(--phi);
+  }
+  /* The rule under the controls runs edge to edge of the slides box, like on the Zap page. */
+  .controls {
+    gap: var(--small);
+    margin-inline: calc(-1 * var(--t));
+    padding: 0 var(--t) var(--small);
+  }
+  .controls > button {
+    height: auto;
+    gap: var(--gap);
+    padding: var(--gap) var(--small);
+    border-radius: var(--gap);
+    font-size: var(--small);
+    line-height: var(--phi);
+  }
+  .controls > button svg {
+    width: 1em;
+    height: 1em;
+  }
+  .slides__count {
+    font-size: var(--small);
   }
   .slide {
     grid-template-rows: minmax(0, 1fr) auto;
